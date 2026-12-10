@@ -1,0 +1,19 @@
+name: CPU checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+      - run: python -m pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m pip install -e . --no-deps --no-build-isolation
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m pytest -q
+      - run: python -c "import xai_gat_dta; from rdkit import Chem; assert Chem.MolFromSmiles('CCO')"
