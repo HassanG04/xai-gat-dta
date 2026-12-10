@@ -13,6 +13,9 @@ from .splits import compare
 
 
 def run(command: str, root: Path, cfg: dict, name: str, archives: Path | None = None) -> None:
+    spec = cfg["datasets"][name]
+    if spec.get("research_use_status") != "verified" or not spec.get("use_evidence"):
+        raise ValueError("local research-use evidence unresolved; see docs/DATA_GOVERNANCE.md")
     if command == "bootstrap":
         acquire(root, cfg, name, archives)
         print(f"{name}: verified both five-file source snapshots")
@@ -20,7 +23,6 @@ def run(command: str, root: Path, cfg: dict, name: str, archives: Path | None = 
     deep = load(root, cfg, name, "DeepDTA")
     graph = load(root, cfg, name, "GraphDTA")
     report = compare(deep, graph)
-    spec = cfg["datasets"][name]
     folders = [source_path(root, src, pin["revision"], name) for src, pin in cfg["sources"].items()]
     report["file_sha256_equal"] = {
         path: len({hashlib.sha256((folder / path).read_bytes()).digest() for folder in folders})
@@ -32,8 +34,6 @@ def run(command: str, root: Path, cfg: dict, name: str, archives: Path | None = 
         write_json(root / f"reports/data/{name}_audit.json", report)
         print(f"{name}: {report['observed']} observed; fold sizes {report['fold_sizes']}")
         return
-    if spec["use_terms"] == "unresolved" or not spec["use_evidence"]:
-        raise ValueError("local research-use evidence unresolved; see docs/DATA_GOVERNANCE.md")
     if command == "preprocess":
         export(root, deep, name)
     elif command == "eda":

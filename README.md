@@ -20,7 +20,7 @@ On Linux or macOS activate with `source .venv/bin/activate`. Ordinary CI uses sy
 
 ## Reproduce the private P1 audit
 
-Review [data governance](docs/DATA_GOVERNANCE.md) before using the data. The private project contains code and aggregate reports. The scripts recreate restricted working files locally.
+Both processed bundles have an open research-use review. The commands below stop before data access until the applicable use terms have been verified and recorded. The CPU tests exercise the same pipeline with synthetic data. See [data governance](docs/DATA_GOVERNANCE.md).
 
 ```bash
 python scripts/bootstrap_data.py --dataset all

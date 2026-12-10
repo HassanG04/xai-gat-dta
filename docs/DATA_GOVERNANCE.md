@@ -2,7 +2,7 @@
 
 ## Scope of this run
 
-The project owner directed the team to continue with private work after being informed that no explicit license for the complete processed bundles had been found. For local P1 reproduction we relied on the authors' instructions to readers for using these exact files and folds. Those instructions and the owner's direction establish the scope of this run. The owner supplied no rightsholder letter. The formal license-to-use review for the complete bundles remains open. Record a source-specific use determination before P2. Keep raw and derived records out of all remotes, including private remotes.
+An earlier private P1 run used the authors' reproduction instructions. Its aggregate reports are preserved. The formal research-use determination for both complete processed bundles remains open. All four benchmark commands check this determination before acquiring or decoding records. For each dataset, document the applicable terms or permission for these inputs from both sources, its scope and evidence, before setting `research_use_status` to `verified` and updating `use_evidence` in the configuration. Distribution rights require a separate determination. Keep raw and derived records out of all remotes, including private remotes.
 
 | Material | Evidence checked on 2026-12-10 | Disposition |
 |---|---|---|

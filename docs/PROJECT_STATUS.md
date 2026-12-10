@@ -1,6 +1,21 @@
 # Project status · 10 December 2026
 
-## Gates
+## Current verification
+
+The project files in the root and the review checkout matched at the start of this verification. The root Git repository is on an unborn `main` and its metadata is read-only in this session. The review checkout at `outputs/review-repo` contains the scaffold on `main` and the implementation on `feat/data-pipeline`. Neither checkout has an origin. GitHub CLI was unavailable and a fresh `git ls-remote https://github.com/hkmztrk/DeepDTA.git HEAD` failed during DNS resolution. Remote creation, push, hosted CI and teammate review remain pending.
+
+Rechecked the 20 cached file instances against the two original revision ZIPs, the per-source manifests and the configuration. Byte sizes, SHA-256 digests, Git blob IDs and immutable source URLs matched. Both archives lacked a root license file. The fold and EDA measurements below come from the earlier run. This verification used byte-level comparisons and synthetic tests.
+
+The previous CLI accepted a free-text description and a link to fold instructions. Both dataset configurations now record an explicit unresolved research-use status. The four commands stop before acquisition or decoding until applicable permission for the processed bundles is documented. P1 remains open. Resume P1 when the source-specific use determination is recorded, then obtain the protocol and peer reviews before P2.
+
+| Current command or check | Observed result |
+|---|---|
+| `.venv/Scripts/python -m pytest -q` | 40 CPU tests passed, including 12 new cases checking the gate before data access. |
+| `.venv/Scripts/ruff check .` and `.venv/Scripts/python -m pip check` | Lint passed and installed dependencies were consistent. |
+| `python scripts/{bootstrap_data,audit_splits,preprocess_data,run_eda}.py --dataset all` (four separate invocations in the venv) | Each exited 1 as expected and identified both datasets as pending research-use verification. |
+| `git bundle verify outputs/xai-gat-dta.bundle` | Existing historical bundle verified, containing both branches through `f709321`. |
+
+## Earlier implementation run
 
 | Gate | Actual state |
 |---|---|

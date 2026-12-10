@@ -22,6 +22,7 @@
         442
       ],
       "expected_observed": 30056,
+      "research_use_status": "unresolved",
       "use_terms": "Author-documented benchmark reproduction; no explicit license identified for the complete processed bundle.",
       "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
       "files": {
@@ -56,7 +57,7 @@
           "sha256": "187cedeee10cd3b58af915a2861a5ed0c4ff42a2d728f4dea5e0b47e3d75b291"
         }
       },
-      "scope": "Private local P1 reproduction only, as directed by the project owner. Formal bundle licensing unresolved; no redistribution or training release.",
+      "scope": "Research use pending determination for the processed bundle. Keep existing records local.",
       "bundle_license": "unresolved"
     },
     "kiba": {
@@ -66,6 +67,7 @@
         229
       ],
       "expected_observed": 118254,
+      "research_use_status": "unresolved",
       "use_terms": "Author-documented benchmark reproduction; no explicit license identified for the complete processed bundle.",
       "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
       "files": {
@@ -100,7 +102,7 @@
           "sha256": "2ba9dbc2959d88b0740aaf28828c4c611c2dbd1c2019547eb2ec1c3daa192604"
         }
       },
-      "scope": "Private local P1 reproduction only, as directed by the project owner. Formal bundle licensing unresolved; no redistribution or training release.",
+      "scope": "Research use pending determination for the processed bundle. Keep existing records local.",
       "bundle_license": "unresolved"
     }
   }

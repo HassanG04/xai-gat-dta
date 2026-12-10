@@ -168,6 +168,7 @@ def synthetic_archives(root):
                 "expected_observed": 6,
                 "doi": "fixture",
                 "use_terms": "synthetic",
+                "research_use_status": "verified",
                 "use_evidence": "generated in test",
             }
         },
@@ -180,9 +181,22 @@ def test_pipeline_and_gate(tmp_path):
         run(action, tmp_path, cfg, "davis", tmp_path)
     report = json.loads((tmp_path / "reports/data/davis_audit.json").read_text())
     assert report["exact_cross_source_match"] and all(report["file_sha256_equal"].values())
-    cfg["datasets"]["davis"]["use_terms"] = "unresolved"
-    with pytest.raises(ValueError, match="use evidence"):
-        run("eda", tmp_path, cfg, "davis")
+
+
+@pytest.mark.parametrize("action", ["bootstrap", "audit", "preprocess", "eda"])
+@pytest.mark.parametrize("status,evidence", [
+    (None, "upstream fold instructions"),
+    ("unresolved", "upstream fold instructions"),
+    ("verified", ""),
+])
+def test_use_gate_precedes_io(tmp_path, action, status, evidence):
+    spec = {"use_evidence": evidence}
+    if status is not None:
+        spec["research_use_status"] = status
+    run_config = {"datasets": {"davis": spec}}
+    with pytest.raises(ValueError, match="research-use evidence unresolved"):
+        run(action, tmp_path, run_config, "davis")
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_corrupt_raw_refused_even_on_retry(tmp_path):
