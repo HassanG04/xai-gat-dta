@@ -1,6 +1,10 @@
 # Project status · 10 December 2026
 
-## Current verification
+## Publication verification
+
+GitHub accepted two ordinary pushes from the review checkout to the private origin through Git GUI. The first published `main` at `d64583f`, and the second published `feat/data-pipeline` at `de65888`. The desktop client reported success for both. `git branch -r -v` confirmed the corresponding remote-tracking commits, and `git status --short` was clean. All 40 local CPU tests passed. This status entry follows the implementation on the feature branch. Team review and the processed-bundle use determinations remain open in [issue #1](https://github.com/HassanG04/xai-gat-dta/issues/1).
+
+## Verification before publication
 
 Removed the agent operating contract and kickoff prompt from the workspace and both local branch tips. Updated the repository layout and third-party notice accordingly. Verified the trees using `git ls-tree -r --name-only` and ran `python -m pytest -q` (40 passed). GitHub showed an empty repository. The retry of the atomic push stopped during DNS resolution. The pending publication and review steps below still apply.
 
