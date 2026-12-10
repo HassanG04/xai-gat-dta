@@ -2,6 +2,8 @@
 
 ## Current verification
 
+Removed the agent operating contract and kickoff prompt from the workspace and both local branch tips. Updated the repository layout and third-party notice accordingly. Verified the trees using `git ls-tree -r --name-only` and ran `python -m pytest -q` (40 passed). GitHub showed an empty repository. The retry of the atomic push stopped during DNS resolution. The pending publication and review steps below still apply.
+
 The team review is tracked in [issue #1](https://github.com/HassanG04/xai-gat-dta/issues/1).
 
 The signed-in owner created the private repository through the GitHub web interface. GitHub confirmed the requested name was available, then displayed the Private badge and empty repository setup page. [HassanG04/xai-gat-dta](https://github.com/HassanG04/xai-gat-dta)
