@@ -81,4 +81,4 @@ XAI-GAT-DTA_Submission/
 
 ## Initial status
 
-All tasks remain pending until Codex actually performs them. The specification identifies verified research sources and an intended implementation; it is not a completed experiment or GitHub repository. Update `docs/PROJECT_STATUS.md` with real evidence after each phase.
+The specification identifies verified research sources and an intended implementation; it is not a completed experiment or GitHub repository. Update `docs/PROJECT_STATUS.md` with real evidence after each phase.

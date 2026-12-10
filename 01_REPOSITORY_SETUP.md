@@ -8,8 +8,6 @@ Scaffold a portable Python project in the user-selected directory; prefer Python
 
 ```text
 xai-gat-dta/
-  AGENTS.md
-  START_HERE.md
   01_REPOSITORY_SETUP.md
   02_DATA_AND_BENCHMARKS.md
   03_MODEL_XAI_AND_EXPERIMENTS.md
