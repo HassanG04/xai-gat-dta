@@ -1,0 +1,107 @@
+{
+  "review_date": "2026-12-10",
+  "sources": {
+    "DeepDTA": {
+      "repo": "hkmztrk/DeepDTA",
+      "revision": "a546a8433a6822e958f36171c4356ad6f414d623",
+      "tree": "5925ed405be2a680971045d86fb7e5bb41d79b2b",
+      "doi": "10.1093/bioinformatics/bty593"
+    },
+    "GraphDTA": {
+      "repo": "thinng/GraphDTA",
+      "revision": "6162245c6776684b391d30610850fe7077478435",
+      "tree": "19f9a520f8250bebf6b6c06c4bf4e5766ad65235",
+      "doi": "10.1093/bioinformatics/btaa921"
+    }
+  },
+  "datasets": {
+    "davis": {
+      "doi": "10.1038/nbt.1990",
+      "expected_shape": [
+        68,
+        442
+      ],
+      "expected_observed": 30056,
+      "use_terms": "Author-documented benchmark reproduction; no explicit license identified for the complete processed bundle.",
+      "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
+      "files": {
+        "Y": {
+          "size": 240605,
+          "deepdta_blob": "54c51994801a96c9e808bd897cd93849e6876de0",
+          "graphdta_blob": "54c51994801a96c9e808bd897cd93849e6876de0",
+          "sha256": "9855c4f234ec6dd18295b0e0cd6ee54214cafa908c6eb1d447b47d454fc0294a"
+        },
+        "folds/test_fold_setting1.txt": {
+          "size": 33252,
+          "deepdta_blob": "59e42dd65ff3c626f2b323cf64925359196311d4",
+          "graphdta_blob": "59e42dd65ff3c626f2b323cf64925359196311d4",
+          "sha256": "c97589fa2fae318b01870854af0ab6fdd155dd38524cc6ac1d0319418ac6d568"
+        },
+        "folds/train_fold_setting1.txt": {
+          "size": 166040,
+          "deepdta_blob": "74f49c4891ba1cc703ebd031a36bd4fe839d4c20",
+          "graphdta_blob": "74f49c4891ba1cc703ebd031a36bd4fe839d4c20",
+          "sha256": "bb7a63b2178c40a4e2417bc701b95511407787fa5eabb6a43a695fe6bd722f56"
+        },
+        "ligands_can.txt": {
+          "size": 5306,
+          "deepdta_blob": "5d252572cc00a6d249edbe5f5175605adc5c6fed",
+          "graphdta_blob": "5d252572cc00a6d249edbe5f5175605adc5c6fed",
+          "sha256": "141094d99510a52091d2ea1b05be7c1f66b2c5fcaeeeb261eaf4cbf2128bde6d"
+        },
+        "proteins.txt": {
+          "size": 355211,
+          "deepdta_blob": "89dea0221c693005aba2f01d18e530542f2a96c7",
+          "graphdta_blob": "89dea0221c693005aba2f01d18e530542f2a96c7",
+          "sha256": "187cedeee10cd3b58af915a2861a5ed0c4ff42a2d728f4dea5e0b47e3d75b291"
+        }
+      },
+      "scope": "Private local P1 reproduction only, as directed by the project owner. Formal bundle licensing unresolved; no redistribution or training release.",
+      "bundle_license": "unresolved"
+    },
+    "kiba": {
+      "doi": "10.1021/ci400709d",
+      "expected_shape": [
+        2111,
+        229
+      ],
+      "expected_observed": 118254,
+      "use_terms": "Author-documented benchmark reproduction; no explicit license identified for the complete processed bundle.",
+      "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
+      "files": {
+        "Y": {
+          "size": 3867510,
+          "deepdta_blob": "c942af67be84496bf225c119fcc4981c1f4a6915",
+          "graphdta_blob": "c942af67be84496bf225c119fcc4981c1f4a6915",
+          "sha256": "53857b84218ba3d60293c70ab79e2abd83d615d06218c73c150f6dfb4c7134a6"
+        },
+        "folds/test_fold_setting1.txt": {
+          "size": 139047,
+          "deepdta_blob": "d6a015f4443a6caf4edf82102225b4c98b8262a0",
+          "graphdta_blob": "d6a015f4443a6caf4edf82102225b4c98b8262a0",
+          "sha256": "92801eec2caddf950235c6c6a46d999d2eeeaa6d35cbeffd68c72a5cf54b208d"
+        },
+        "folds/train_fold_setting1.txt": {
+          "size": 695885,
+          "deepdta_blob": "0c8616f4ccd278b753fb4ccb0d51681d05821543",
+          "graphdta_blob": "0c8616f4ccd278b753fb4ccb0d51681d05821543",
+          "sha256": "da74eeeb2c3e7d52a2fd6daac0dc105bba097c222337230eec69d9fd7e1c301e"
+        },
+        "ligands_can.txt": {
+          "size": 165908,
+          "deepdta_blob": "9a88e2ef7f983cf1cda54d43cfc04de8135f118c",
+          "graphdta_blob": "9a88e2ef7f983cf1cda54d43cfc04de8135f118c",
+          "sha256": "a95797abaf31b17bd2471dbf3e3476f588d5a79797903cc156528f66e55c963b"
+        },
+        "proteins.txt": {
+          "size": 170137,
+          "deepdta_blob": "bd19a19f106ea2c30a20dfdbe8db369c82c3d27b",
+          "graphdta_blob": "bd19a19f106ea2c30a20dfdbe8db369c82c3d27b",
+          "sha256": "2ba9dbc2959d88b0740aaf28828c4c611c2dbd1c2019547eb2ec1c3daa192604"
+        }
+      },
+      "scope": "Private local P1 reproduction only, as directed by the project owner. Formal bundle licensing unresolved; no redistribution or training release.",
+      "bundle_license": "unresolved"
+    }
+  }
+}

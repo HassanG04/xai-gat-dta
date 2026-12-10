@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "rdkit_version": "2026.09.3",
+  "shape": [
+    2111,
+    229
+  ],
+  "missing_fraction": 0.7553799085265577,
+  "development_affinity": {
+    "n": 98545,
+    "mean": 11.720077386508315,
+    "std_population": 0.8394257925258077,
+    "min": 0.0,
+    "q25": 11.200000128,
+    "median": 11.508935393,
+    "q75": 11.953871964,
+    "max": 17.200179498
+  },
+  "development_unique_smiles_lengths": {
+    "n": 2111,
+    "mean": 58.06158218853624,
+    "std_population": 23.98159718336989,
+    "min": 20.0,
+    "q25": 46.0,
+    "median": 54.0,
+    "q75": 65.0,
+    "max": 590.0
+  },
+  "development_unique_protein_lengths": {
+    "n": 229,
+    "mean": 728.9563318777292,
+    "std_population": 433.08588840942775,
+    "min": 215.0,
+    "q25": 451.0,
+    "median": 620.0,
+    "q75": 890.0,
+    "max": 4128.0
+  },
+  "all_entity_quality": {
+    "invalid_smiles": 0,
+    "duplicate_structure_excess": 43,
+    "duplicate_sequence_excess": 0,
+    "sequences_with_nonstandard_residues": 0
+  },
+  "fold_sizes": [
+    19709,
+    19709,
+    19709,
+    19709,
+    19709,
+    19709
+  ],
+  "pairwise_entity_overlap": [
+    {
+      "left": 0,
+      "right": 1,
+      "drug_ids": 1940,
+      "protein_ids": 225,
+      "structures": 1909,
+      "sequences": 225
+    },
+    {
+      "left": 0,
+      "right": 2,
+      "drug_ids": 1932,
+      "protein_ids": 227,
+      "structures": 1905,
+      "sequences": 227
+    },
+    {
+      "left": 0,
+      "right": 3,
+      "drug_ids": 1941,
+      "protein_ids": 228,
+      "structures": 1910,
+      "sequences": 228
+    },
+    {
+      "left": 0,
+      "right": 4,
+      "drug_ids": 1931,
+      "protein_ids": 226,
+      "structures": 1899,
+      "sequences": 226
+    },
+    {
+      "left": 0,
+      "right": 5,
+      "drug_ids": 1938,
+      "protein_ids": 228,
+      "structures": 1908,
+      "sequences": 228
+    },
+    {
+      "left": 1,
+      "right": 2,
+      "drug_ids": 1948,
+      "protein_ids": 225,
+      "structures": 1918,
+      "sequences": 225
+    },
+    {
+      "left": 1,
+      "right": 3,
+      "drug_ids": 1959,
+      "protein_ids": 226,
+      "structures": 1924,
+      "sequences": 226
+    },
+    {
+      "left": 1,
+      "right": 4,
+      "drug_ids": 1947,
+      "protein_ids": 225,
+      "structures": 1912,
+      "sequences": 225
+    },
+    {
+      "left": 1,
+      "right": 5,
+      "drug_ids": 1954,
+      "protein_ids": 226,
+      "structures": 1921,
+      "sequences": 226
+    },
+    {
+      "left": 2,
+      "right": 3,
+      "drug_ids": 1948,
+      "protein_ids": 228,
+      "structures": 1917,
+      "sequences": 228
+    },
+    {
+      "left": 2,
+      "right": 4,
+      "drug_ids": 1938,
+      "protein_ids": 226,
+      "structures": 1907,
+      "sequences": 226
+    },
+    {
+      "left": 2,
+      "right": 5,
+      "drug_ids": 1940,
+      "protein_ids": 228,
+      "structures": 1912,
+      "sequences": 228
+    },
+    {
+      "left": 3,
+      "right": 4,
+      "drug_ids": 1941,
+      "protein_ids": 227,
+      "structures": 1906,
+      "sequences": 227
+    },
+    {
+      "left": 3,
+      "right": 5,
+      "drug_ids": 1953,
+      "protein_ids": 229,
+      "structures": 1920,
+      "sequences": 229
+    },
+    {
+      "left": 4,
+      "right": 5,
+      "drug_ids": 1944,
+      "protein_ids": 227,
+      "structures": 1910,
+      "sequences": 227
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "rdkit_version": "2026.09.3",
+  "shape": [
+    68,
+    442
+  ],
+  "missing_fraction": 0.0,
+  "development_affinity": {
+    "n": 25046,
+    "mean": 5.451527470336025,
+    "std_population": 0.8945877066364455,
+    "min": 5.0,
+    "q25": 5.0,
+    "median": 5.0,
+    "q75": 5.522878745280337,
+    "max": 10.795880017344075
+  },
+  "development_unique_smiles_lengths": {
+    "n": 68,
+    "mean": 62.779411764705884,
+    "std_population": 12.16896436725929,
+    "min": 39.0,
+    "q25": 53.75,
+    "median": 60.5,
+    "q75": 72.0,
+    "max": 92.0
+  },
+  "development_unique_protein_lengths": {
+    "n": 442,
+    "mean": 788.947963800905,
+    "std_population": 378.3389506059714,
+    "min": 244.0,
+    "q25": 488.75,
+    "median": 707.0,
+    "q75": 1015.0,
+    "max": 2549.0
+  },
+  "all_entity_quality": {
+    "invalid_smiles": 0,
+    "duplicate_structure_excess": 0,
+    "duplicate_sequence_excess": 63,
+    "sequences_with_nonstandard_residues": 1
+  },
+  "fold_sizes": [
+    5010,
+    5009,
+    5009,
+    5009,
+    5009,
+    5010
+  ],
+  "pairwise_entity_overlap": [
+    {
+      "left": 0,
+      "right": 1,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 0,
+      "right": 2,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 0,
+      "right": 3,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 0,
+      "right": 4,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 0,
+      "right": 5,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 1,
+      "right": 2,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 1,
+      "right": 3,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 1,
+      "right": 4,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 1,
+      "right": 5,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 2,
+      "right": 3,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 2,
+      "right": 4,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 2,
+      "right": 5,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 3,
+      "right": 4,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 3,
+      "right": 5,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    },
+    {
+      "left": 4,
+      "right": 5,
+      "drug_ids": 68,
+      "protein_ids": 442,
+      "structures": 68,
+      "sequences": 379
+    }
+  ]
+}

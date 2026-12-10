@@ -1,0 +1,49 @@
+# Project status · 10 December 2026
+
+## Gates
+
+| Gate | Actual state |
+|---|---|
+| P0 local scaffold | Implemented. Isolated CPU environment, dependency pins, automated checks and feature-branch workflow present. |
+| P0 remote and human review | Open. Workspace Git metadata rejected index writes. The independent checkout in the ignored `outputs/review-repo/` directory has a real scaffold commit on `main` and implementation on `feat/data-pipeline`. GitHub authentication/transport, remote CI, teammate review and branch protection remain unverified. |
+| P1 technical reproduction | Both pinned source snapshots acquired, decoded and compared. Exact membership, order and labels match. Private processed tables and aggregate development EDA generated for both datasets. |
+| P1 formal use review | Open for both complete processed bundles. The owner confirmed private work after the licensing question. The author instructions supply the local P1 reproduction procedure. The available evidence and limits of that scope are in DATA_GOVERNANCE.md. |
+| P2–P5 | Pending. No training, model selection, test evaluation, attribution or classroom submission. |
+
+## Environment and commands
+
+Tested on Windows 11 AMD64, CPython 3.14.6, Git 2.48.1.windows.1, 12 logical CPUs. NVIDIA GeForce GTX 1660 SUPER detected. All checks ran on CPU. GitHub CLI was absent. The Python launcher listed no registered installations. The existing Conda distribution supplied the interpreter. A trial venv using system site packages exposed unrelated Conda dependency conflicts. The final venv has `include-system-site-packages = false`. Binary wheels came from local pip cache and official PyPI downloads. No system Python packages were changed. Dependencies for model training are deferred.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --no-index --find-links outputs/wheels -r requirements.txt -r requirements-dev.txt
+python -m pip install --no-index --no-build-isolation -e . --no-deps
+python -m pip check
+ruff check .
+python -m pytest -q
+python scripts/bootstrap_data.py --dataset all --archive-dir "$env:USERPROFILE\Downloads"
+python scripts/bootstrap_data.py --dataset all
+python scripts/audit_splits.py --dataset all
+python scripts/preprocess_data.py --dataset all
+python scripts/run_eda.py --dataset all
+```
+
+The offline wheel directory is local and ignored. The README gives the standard fresh-install commands. Dependency checks passed. Ruff initially reported style violations, which were fixed. All 28 synthetic CPU tests passed, including the entire staged pipeline, corrupt cached inputs, unsafe serialization rejection, scale conversions, fold coverage, identity/order drift, aliasing and test-label isolation. Both workflow YAML files were parsed with the host's PyYAML after a check in the isolated venv found it absent. Hosted Actions has not run.
+
+## Measured data results
+
+| Dataset | Drug × target IDs | Observed | Missing | Development folds in order | Fixed test | Development mean / median affinity |
+|---|---:|---:|---:|---|---:|---|
+| DAVIS | 68 × 442 | 30,056 | 0 | 5,010 / 5,009 / 5,009 / 5,009 / 5,009 | 5,010 | 5.4515 / 5.0000 pKd |
+| KIBA | 2,111 × 229 | 118,254 | 365,165 | 19,709 each | 19,709 | 11.7201 / 11.5089 KIBA score |
+
+All ten cross-source file pairs have matching SHA-256 digests. All twelve ordered decoded fold digests match between sources. Within each dataset the five development folds plus fixed test exhaust the observed non-NaN entries exactly once. No rows removed or repartitioned. Both datasets had zero invalid RDKit SMILES. DAVIS had 63 excess sequence IDs and one sequence with nonstandard residues. KIBA had 43 excess canonical ligand IDs. The EDA JSON includes distributions and pairwise ID, canonical structure and sequence overlaps. Published metrics and model reruns are outside this phase.
+
+## Failed attempts and next steps
+
+- Direct Git HTTPS lookup failed during name resolution. Direct API and package-index requests from PowerShell also failed. The browser retrieved both revision ZIPs from the author repositories. Their Git trees, blob IDs, lengths and SHA-256 pins were verified before decoding.
+- An initial preprocessing and EDA invocation stopped at the unresolved-use gate. The owner had directed private continuation; the final narrow scope and exact upstream fold-use instructions are now recorded separately from the unresolved bundle licenses. Real local processing and development EDA subsequently ran.
+- `git init -b main` succeeded in the requested root. `git add` there failed with permission denied creating `.git/index.lock`. No existing files or history were removed. A temporary checkout did not persist between shell calls, so the review checkout was created under ignored project outputs. It uses the configured author identity. Markdown hard-break whitespace in the owner-supplied specifications was preserved.
+- `gh auth status` could not run because gh was missing. The in-app GitHub session showed Sign in. Git Credential Manager failed on an inaccessible state path. No authenticated GitHub owner, repository URL, push, remote issue or review has been verified.
+- Next: establish authenticated GitHub access, check for an existing repository, create the private remote if available, push both branches and request teammate review. Resolve the remaining use determination and obtain instructor agreement on validation-only model selection. Then implement the P2 DeepDTA and GraphDTA baselines. Training requires a separate instruction.

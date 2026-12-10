@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "shape": [
+    2111,
+    229
+  ],
+  "observed": 118254,
+  "missing": 365165,
+  "fold_sizes": [
+    19709,
+    19709,
+    19709,
+    19709,
+    19709,
+    19709
+  ],
+  "fold_order": [
+    "dev0",
+    "dev1",
+    "dev2",
+    "dev3",
+    "dev4",
+    "test"
+  ],
+  "ordered_pair_label_sha256": [
+    "d8ea2966cd5f0d9ad0f189c384b44c9d44e71d1b2a74be7c4163dd4a4def4878",
+    "8116c4877e07c999acef795b229e16d42c6f44cca42e3b7c5bcd10043b3ab35b",
+    "644646a17bec44a85cde5d432a019255e1527a09f1ad20cfc748a3f15791d908",
+    "56d499f7908e4eac41334d12e8b2919abd7f4d7f61737fb0dd36b97373fe532d",
+    "f0c94b3e5adb7bba259e95c2d7b626afbb24d6fc963f0e1f5e6d645cb9167bc1",
+    "2d64b44664b4eb6ab2c826c554c295a997ff896c4910d795af9d312817612f5d"
+  ],
+  "exact_cross_source_match": true,
+  "disjoint_exhaustive": true,
+  "file_sha256_equal": {
+    "Y": true,
+    "folds/test_fold_setting1.txt": true,
+    "folds/train_fold_setting1.txt": true,
+    "ligands_can.txt": true,
+    "proteins.txt": true
+  },
+  "revisions": {
+    "DeepDTA": "a546a8433a6822e958f36171c4356ad6f414d623",
+    "GraphDTA": "6162245c6776684b391d30610850fe7077478435"
+  }
+}

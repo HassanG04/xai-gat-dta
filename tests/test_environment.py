@@ -1,4 +1,5 @@
 """CPU-only installation smoke check on a synthetic molecule."""
+
 import numpy as np
 from rdkit import Chem
 

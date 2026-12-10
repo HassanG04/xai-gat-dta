@@ -17,3 +17,18 @@ python -m pytest -q
 ```
 
 On Linux or macOS activate with `source .venv/bin/activate`. Ordinary CI uses synthetic fixtures on CPU. The original specification files at the repository root define the phases, team workflow and submission gates.
+
+## Reproduce the private P1 audit
+
+Review [data governance](docs/DATA_GOVERNANCE.md) before using the data. The private project contains code and aggregate reports. The scripts recreate restricted working files locally.
+
+```bash
+python scripts/bootstrap_data.py --dataset all
+python scripts/audit_splits.py --dataset all
+python scripts/preprocess_data.py --dataset all
+python scripts/run_eda.py --dataset all
+```
+
+For offline use, download both official GitHub ZIPs for the exact revisions in `configs/benchmarks.json`. Keep the original `DeepDTA-<revision>.zip` and `GraphDTA-<revision>.zip` names and pass their directory to bootstrap with `--archive-dir PATH`. Each CLI also accepts `--dataset davis` or `--dataset kiba`. Existing raw and processed snapshots are rechecked on retry. A mismatch stops the run for inspection.
+
+See the [data dictionary](data/README.md), [audit summaries and EDA](reports/data/), [experiment protocol](docs/EXPERIMENT_PROTOCOL.md), [team workflow](docs/CONTRIBUTIONS.md) and [verification status](docs/PROJECT_STATUS.md). Implementation currently covers P0/P1. Training and final test evaluation are deferred.
