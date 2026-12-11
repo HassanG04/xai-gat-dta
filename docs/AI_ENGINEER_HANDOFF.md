@@ -31,5 +31,5 @@ Do not add raw benchmark files, row-level processed records, checkpoints, creden
 
 ## Existing validation
 
-The current data implementation has 40 passing CPU tests. Ruff and `pip check` pass in the prepared environment. The repository contains source pins, file manifests, split audits and aggregate EDA for DAVIS and KIBA. Hosted GitHub Actions still requires verification through an authenticated view of the private repository.
+The current data implementation has 40 passing CPU tests. Ruff and `pip check` pass in the prepared environment. The repository contains source pins, file manifests, split audits and aggregate EDA for DAVIS and KIBA. GitHub Actions passed on `main` commit `4053991` in [CPU checks run 48780851696](https://github.com/HassanG04/xai-gat-dta/actions/runs/48780851696).
 

@@ -2,7 +2,7 @@
 
 ## Governance review · 11 December 2026
 
-The authoritative source review was repeated. The KIBA Zenodo record explicitly states CC BY 4.0 for the original deposit at DOI 10.5281/zenodo.5105698. The DAVIS Nature page and the University of Turku data page establish the original assay tables and citation route but state no dataset license. The pinned DeepDTA and GraphDTA trees contain no license file and describe reproduction or copying paths only. The exact five-file processed bundles used by this project therefore remain unresolved. `configs/benchmarks.json` now records source license evidence separately from derived-bundle status. The data commands remain gated, and the local raw and processed files remain outside Git.
+The authoritative source review was repeated. The KIBA Zenodo record explicitly states CC BY 4.0 for the original deposit at DOI 10.5281/zenodo.5105698. The DAVIS Nature page and the University of Turku data page establish the original assay tables and citation route but state no dataset license. The pinned DeepDTA and GraphDTA trees contain no license file and describe reproduction or copying paths only. The exact five-file processed bundles used by this project therefore remain unresolved. `configs/benchmarks.json` now records source license evidence separately from derived-bundle status. The data commands remain gated, and the local raw and processed files remain outside Git. GitHub Actions verified the updated `main` commit `4053991` with the successful [CPU checks run 48780851696](https://github.com/HassanG04/xai-gat-dta/actions/runs/48780851696).
 
 ## Publication verification
 

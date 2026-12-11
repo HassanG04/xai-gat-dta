@@ -4,7 +4,7 @@
 
 An earlier private P1 run used the authors' reproduction instructions. Its aggregate reports are preserved. The source-level rights findings are recorded below, while the formal research-use determination for both complete processed bundles remains open. All four benchmark commands check this determination before acquiring or decoding records. For each dataset, the configuration records the exact source terms, evidence URLs and the separate status of the derived DeepDTA and GraphDTA bundle. Set `research_use_status` to `verified` only after a rights-holder or institutional determination covers the exact inputs. Distribution rights require a separate determination. Keep raw and derived records out of all remotes, including private remotes.
 
-| Material | Evidence checked on 2026-12-10 | Disposition |
+| Material | Evidence checked on 2026-12-11 | Disposition |
 |---|---|---|
 | DAVIS measurements | The original Nature page links Supplementary Table 4 with binding results for 72 inhibitors and 442 kinase assays. The original data page requests citation to Davis et al. and provides the affinity file. Neither page states a dataset license. | Source identity and access are verified. The exact processed benchmark bundle remains unresolved because no license is stated for the source tables or the DeepDTA/GraphDTA repackaging. |
 | KIBA observations | The author deposit [Zenodo record 5105698](https://zenodo.org/records/5105698) identifies the KIBA dataset, provides `kiba.zip`, and states Creative Commons Attribution 4.0 International under Rights. | CC BY 4.0 is verified for the Zenodo deposit. The exact DeepDTA/GraphDTA bundle applies filtering, transformations and split files whose combined terms are not stated, so its status remains unresolved. |
