@@ -1,5 +1,9 @@
 # Project status · 10 December 2026
 
+## Governance review · 11 December 2026
+
+The authoritative source review was repeated. The KIBA Zenodo record explicitly states CC BY 4.0 for the original deposit at DOI 10.5281/zenodo.5105698. The DAVIS Nature page and the University of Turku data page establish the original assay tables and citation route but state no dataset license. The pinned DeepDTA and GraphDTA trees contain no license file and describe reproduction or copying paths only. The exact five-file processed bundles used by this project therefore remain unresolved. `configs/benchmarks.json` now records source license evidence separately from derived-bundle status. The data commands remain gated, and the local raw and processed files remain outside Git.
+
 ## Publication verification
 
 GitHub accepted two ordinary pushes from the review checkout to the private origin through Git GUI. The first published `main` at `d64583f`, and the second published `feat/data-pipeline` at `de65888`. The desktop client reported success for both. `git branch -r -v` confirmed the corresponding remote-tracking commits, and `git status --short` was clean. All 40 local CPU tests passed. This status entry follows the implementation on the feature branch. Team review and the processed-bundle use determinations remain open in [issue #1](https://github.com/HassanG04/xai-gat-dta/issues/1).

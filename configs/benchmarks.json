@@ -23,8 +23,19 @@
       ],
       "expected_observed": 30056,
       "research_use_status": "unresolved",
-      "use_terms": "Author-documented benchmark reproduction; no explicit license identified for the complete processed bundle.",
+      "use_terms": "The original Nature supplementary tables are publicly linked and citable, but the original release does not state a dataset license. The DeepDTA and GraphDTA five-file benchmark bundles have no explicit license.",
       "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
+      "source_license": "not_stated",
+      "source_license_evidence": [
+        "https://www.nature.com/articles/nbt.1990",
+        "https://doi.org/10.1038/nbt.1990",
+        "https://staff.cs.utu.fi/~aatapa/data/DrugTarget/"
+      ],
+      "derived_bundle_license": "unresolved",
+      "derived_bundle_evidence": [
+        "https://github.com/hkmztrk/DeepDTA/tree/a546a8433a6822e958f36171c4356ad6f414d623",
+        "https://github.com/thinng/GraphDTA/tree/6162245c6776684b391d30610850fe7077478435"
+      ],
       "files": {
         "Y": {
           "size": 240605,
@@ -57,7 +68,7 @@
           "sha256": "187cedeee10cd3b58af915a2861a5ed0c4ff42a2d728f4dea5e0b47e3d75b291"
         }
       },
-      "scope": "Research use pending determination for the processed bundle. Keep existing records local.",
+      "scope": "Local research use of the exact processed bundle remains pending a rights-holder or institutional determination. Keep existing records local.",
       "bundle_license": "unresolved"
     },
     "kiba": {
@@ -68,8 +79,19 @@
       ],
       "expected_observed": 118254,
       "research_use_status": "unresolved",
-      "use_terms": "Author-documented benchmark reproduction; no explicit license identified for the complete processed bundle.",
+      "use_terms": "The original Zenodo record licenses its KIBA deposit CC BY 4.0. The DeepDTA and GraphDTA five-file benchmark bundles apply filtering, transformations and split files whose combined license is not stated.",
       "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
+      "source_license": "CC BY 4.0",
+      "source_license_evidence": [
+        "https://zenodo.org/records/5105698",
+        "https://doi.org/10.5281/zenodo.5105698",
+        "https://creativecommons.org/licenses/by/4.0/"
+      ],
+      "derived_bundle_license": "unresolved",
+      "derived_bundle_evidence": [
+        "https://github.com/hkmztrk/DeepDTA/tree/a546a8433a6822e958f36171c4356ad6f414d623",
+        "https://github.com/thinng/GraphDTA/tree/6162245c6776684b391d30610850fe7077478435"
+      ],
       "files": {
         "Y": {
           "size": 3867510,
@@ -102,7 +124,7 @@
           "sha256": "2ba9dbc2959d88b0740aaf28828c4c611c2dbd1c2019547eb2ec1c3daa192604"
         }
       },
-      "scope": "Research use pending determination for the processed bundle. Keep existing records local.",
+      "scope": "The original Zenodo deposit is CC BY 4.0. Local research use of the exact processed benchmark bundle remains pending a determination covering the derived filtering and split files. Keep existing records local.",
       "bundle_license": "unresolved"
     }
   }
