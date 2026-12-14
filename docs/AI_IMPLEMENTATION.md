@@ -60,7 +60,7 @@ The tested direct package pins are:
 | SHAP | 0.54.1 |
 | Matplotlib | 3.10.7 |
 | setuptools runtime | 78.1.0 |
-| setuptools isolated PEP 517 build tool | 84.2.1 |
+| setuptools isolated PEP 517 build tool | 78.1.0 |
 
 ```powershell
 # Create a clean environment with the tested Python release.
@@ -85,7 +85,7 @@ For an existing environment, first use the dry run and version query below. Do n
 & .\.venv\Scripts\python.exe -m pip check
 ```
 
-`requirements-dev.txt` pins runtime setuptools 78.1.0, compatible with the tested Torch runtime. `pyproject.toml` keeps its separate isolated build-system setuptools pin; PEP 517 build isolation keeps that build tool separate from the active runtime.
+`requirements-dev.txt` and `pyproject.toml` both pin setuptools 78.1.0. This is compatible with the pinned PyTorch runtime constraint (`setuptools<82`) and keeps the isolated PEP 517 build reproducible.
 
 Download weights only when explicitly requested:
 
