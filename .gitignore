@@ -26,3 +26,8 @@ outputs/
 *.key
 .vscode/
 .idea/
+
+.python-runtime/
+/data/data/
+/models/esm2_t12_35M/
+/artifacts/

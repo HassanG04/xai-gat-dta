@@ -1,0 +1,4 @@
+# Windows/Linux CUDA 12.8 overlay. Use PyPI plus the official PyTorch wheel index.
+--extra-index-url https://download.pytorch.org/whl/cu128
+-r requirements-ai.txt
+torch==2.11.0+cu128

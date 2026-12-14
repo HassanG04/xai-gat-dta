@@ -1,0 +1,4 @@
+# Model-feature runtime dependencies; CUDA wheel selection is kept separate.
+torch==2.11.0
+torch-geometric==2.8.0
+scipy==1.18.1

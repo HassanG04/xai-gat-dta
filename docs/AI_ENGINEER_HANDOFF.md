@@ -1,5 +1,11 @@
 # AI and explainability engineer handoff
 
+## Current status update
+
+The handoff below is a historical snapshot and is superseded by the current implementation and verification in `docs/AI_IMPLEMENTATION.md` and `reports/AI_IMPLEMENTATION_REPORT.md`. Molecular graph construction, GraphDTA-GAT, proposed GATv2, ESM-2, training/evaluation, IG, grouped SHAP and visualizations have since been implemented. The pinned ESM-2 checkpoint is stored under `models/esm2_t12_35M` and was validated on synthetic sequences with CUDA. Benchmark use remains blocked by the unchanged DAVIS/KIBA research-use gate.
+
+Both molecular builders preserve the caller's original SMILES in `Data.smiles`, store the canonical isomeric string in `Data.canonical_smiles`, and build graph nodes/edges from the RDKit molecule reparsed from that canonical string. Node row `c` is canonical graph order; `canonical_to_input_atom[c]` maps it to the RDKit atom index in the original parsed input. Thus GraphDTA's original canonicalization and the proposed GATv2 canonicalization use the same documented atom-order mapping contract while retaining distinct feature schemas.
+
 ## Handoff state
 
 The repository is ready for an engineer to begin implementation review and synthetic interface work. The data audit, preprocessing code, aggregate reports, dependency checks and CPU tests are present on `main` at the handoff revision. Real benchmark training remains gated by the dataset-use determination recorded in `docs/DATA_GOVERNANCE.md`.

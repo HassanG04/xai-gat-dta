@@ -1,0 +1,30 @@
+{
+  "expected_pairs": 4,
+  "available_pairs": 0,
+  "missing": [
+    {
+      "dataset": "davis",
+      "model": "graphdta-gat",
+      "expected_path": "results\\davis\\graphdta-gat\\test_predictions.metrics.json",
+      "reason": "metrics file not found"
+    },
+    {
+      "dataset": "davis",
+      "model": "gatv2",
+      "expected_path": "results\\davis\\gatv2\\test_predictions.metrics.json",
+      "reason": "metrics file not found"
+    },
+    {
+      "dataset": "kiba",
+      "model": "graphdta-gat",
+      "expected_path": "results\\kiba\\graphdta-gat\\test_predictions.metrics.json",
+      "reason": "metrics file not found"
+    },
+    {
+      "dataset": "kiba",
+      "model": "gatv2",
+      "expected_path": "results\\kiba\\gatv2\\test_predictions.metrics.json",
+      "reason": "metrics file not found"
+    }
+  ]
+}
