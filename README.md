@@ -8,7 +8,7 @@ Two-person academic project for drug–target affinity (DTA) prediction and expl
 
 The project predicts a continuous affinity value from a molecular graph and a target protein sequence. DAVIS and KIBA are separate tasks with different label scales. The project preserves the benchmark's original fixed split definitions and provides a gate before benchmark access.
 
-This is an implementation and reproducibility project, not a published performance claim. The latest recorded regression suite reports **100 passing tests**, including synthetic model training, CPU/CUDA forward checks, molecular graph checks, Integrated Gradients, grouped SHAP, visualization, and missing-result handling. Actual pinned ESM-2 checkpoint loading and CUDA inference were separately validated with synthetic protein sequences.
+This is an implementation and reproducibility project, not a published performance claim. The latest local regression run reports **101 passing tests**, including synthetic model training, CPU/CUDA forward checks, molecular graph checks, Integrated Gradients, grouped SHAP, visualization, and missing-result handling. Actual pinned ESM-2 checkpoint loading and CUDA inference were separately validated with synthetic protein sequences.
 
 ## 2. Research Objectives
 
@@ -62,6 +62,8 @@ The repository separates the ordinary requirements from Torch selection:
 - [`requirements-xai.txt`](requirements-xai.txt): Transformers, Hugging Face Hub, Safetensors, Captum, SHAP, Matplotlib.
 - [`requirements-dev.txt`](requirements-dev.txt): pytest, Ruff and development pins.
 
+The runtime and isolated package build both pin setuptools 78.1.0, which is compatible with the pinned PyTorch 2.11.0 dependency constraint.
+
 Use Python 3.14.x. The following commands create a fresh environment; do not run them over an existing environment without first checking its installed Torch/CUDA build.
 
 ## 6. Windows CPU Installation
@@ -112,7 +114,9 @@ python -m pytest -q
 python -m ruff check src tests scripts
 ```
 
-The latest recorded result is **100 passed**. The suite includes small synthetic training smoke runs for both model architectures, CPU and available-CUDA forward tests, Integrated Gradients, grouped SHAP, and molecular graph/batching tests. These do not load DAVIS/KIBA samples or establish benchmark performance.
+The latest result is **101 passed**. The suite includes small synthetic training smoke runs for both model architectures, CPU and available-CUDA forward tests, Integrated Gradients, grouped SHAP, and molecular graph/batching tests. These do not load DAVIS/KIBA samples or establish benchmark performance.
+
+GitHub Actions uses Python 3.14 with the official PyTorch 2.11.0 CPU wheel, PyG 2.8.0, and the pinned AI/XAI requirement groups. It runs dependency checks, package import smoke tests, Ruff, and the complete test suite; it does not download ESM-2 weights or access benchmark data. The local CUDA 12.8 installation remains a separate optional environment described above.
 
 ## 9. ESM-2 Checkpoint Validation
 

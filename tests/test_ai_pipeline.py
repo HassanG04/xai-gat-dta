@@ -113,6 +113,16 @@ def test_model_forward_and_backward(device):
     pred.sum().backward()
 
 
+def test_graphdta_respects_configured_protein_length():
+    graph, _ = _batch("graphdta")
+    model = GraphDTAGAT(protein_length=32)
+    tokens = torch.randint(0, 26, (2, 32))
+    prediction = model(graph, tokens)
+    assert prediction.shape == (2,) and torch.isfinite(prediction).all()
+    with pytest.raises(ValueError, match=r"\[batch, 32\]"):
+        model(graph, torch.zeros((2, 1000), dtype=torch.long))
+
+
 def test_dataset_pairing_and_batch_shapes():
     records = [DTARecord(0, "d1", "p1", "CC", "ACD", 7.0),
                DTARecord(1, "d2", "p2", "C", "AC", 6.0)]

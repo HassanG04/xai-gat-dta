@@ -32,8 +32,11 @@ class GraphDTAGAT(nn.Module):
         x = F.dropout(x, self.dropout, self.training)
         x = F.elu(self.gat2(x, graph.edge_index))
         x = F.relu(self.drug_fc(global_max_pool(x, graph.batch)))
-        if protein.ndim != 2 or protein.shape[1] != 1000:
-            raise ValueError("GraphDTA protein input must be int64 [batch, 1000]")
+        expected_length = self.configuration["protein_length"]
+        if protein.ndim != 2 or protein.shape[1] != expected_length:
+            raise ValueError(
+                f"GraphDTA protein input must be int64 [batch, {expected_length}]"
+            )
         xt = self.embedding_xt(protein.long())
         xt = F.relu(self.protein_conv(xt))
         xt = F.relu(self.protein_fc(xt.flatten(1)))
