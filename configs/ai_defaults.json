@@ -1,0 +1,29 @@
+{
+  "seed": 17,
+  "batch_size": 32,
+  "epochs": 50,
+  "patience": 8,
+  "learning_rate": 0.0005,
+  "esm": {
+    "model_id": "facebook/esm2_t12_35M_UR50D",
+    "revision": "dcbfb6f68520d5f0eacf3999b7ce707f546173f5",
+    "local_path": "models/esm2_t12_35M",
+    "layer": 12,
+    "pooling": "residue_mean",
+    "chunk_size": 1000,
+    "overlap": 128,
+    "batch_size": 2,
+    "use_fp16": true,
+    "unknown_residue_policy": "reject"
+  },
+  "graphdta_gat": {
+    "dropout": 0.2,
+    "protein_length": 1000
+  },
+  "gatv2": {
+    "protein_dim": 480,
+    "hidden": 128,
+    "heads": 4,
+    "dropout": 0.2
+  }
+}
