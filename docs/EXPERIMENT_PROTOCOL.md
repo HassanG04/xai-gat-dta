@@ -19,3 +19,30 @@ For a reviewed one-to-one mapping use artifacts/tcbb/DATASET/mapping.json with o
 The original ID pairs are disjoint. Exact canonical structure plus sequence matches can still cross split boundaries. The audit counts shared keys and conflicting development labels. Report those limits and avoid claims about unseen compounds or proteins. Do not alter primary benchmark memberships. For supplementary sensitivity checks group equivalent inputs within development only.
 
 Record the Git revision, configuration, fold digests, seeds, device and runtime. Use separate reference and measured result tables. Include uncertainty across seeds and all failed runs. Predeclare XAI cases and mapping criteria before viewing test predictions.
+
+## Development ablations
+
+Use the original GATv2-CNN as the control and change one component per run.
+The single-width variant replaces the three CNN banks with a single width-5
+bank with three times the channels. This preserves the aggregate parameter
+count and fusion width. The GCN variant replaces the edge-aware attention
+layers with graph convolutions that use connectivity and omit bond features.
+The GCN comparison changes both the graph operator and how the model uses
+bond information. Report that limitation and the parameter counts.
+
+The commands below show the first seed and fold. Use the same configuration,
+fold and seed for all three arms. Rotate all five development folds and
+the planned seed list for both datasets in independent output directories.
+Use only the four training folds for optimization. Keep the test set sealed.
+Retain negative results and failed runs.
+
+~~~sh
+python scripts/train.py davis --model gatv2 --fold 0 --seed 42 --config configs/experiment_full.json --output artifacts/ablation/davis/42/0/control
+python scripts/train.py davis --model gatv2 --fold 0 --seed 42 --config configs/experiment_full.json --ablation single-width --output artifacts/ablation/davis/42/0/single-width
+python scripts/train.py davis --model gatv2 --fold 0 --seed 42 --config configs/experiment_full.json --ablation gcn --output artifacts/ablation/davis/42/0/gcn
+~~~
+
+Ablation runs carry a separate development receipt. The refit script rejects
+these as primary checkpoints. Do not combine them with the optional training
+mean initialization. Synthetic forward, backward, optimizer and padding checks
+are in tests/test_ablations.py. These software checks do not measure benchmark performance.
