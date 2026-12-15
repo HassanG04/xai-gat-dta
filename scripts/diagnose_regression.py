@@ -14,7 +14,7 @@ from xai_gat_dta.models import build_dta_model
 from xai_gat_dta.training.diagnostics import diagnose
 
 
-def run(repo, dataset, source, output):
+def run(repo, dataset, source, output, models=("graphdta-gat", "gatv2")):
     require_benchmark_authorization(repo, dataset)
     manifest = json.loads((source / "manifest.json").read_text())
     audit = json.loads((repo / f"reports/data/{dataset}_audit.json").read_text())
@@ -28,7 +28,7 @@ def run(repo, dataset, source, output):
     training, validation, _ = load_development_fold(repo, dataset, fold)
     dest = output / dataset
     dest.mkdir(parents=True, exist_ok=False)
-    for name in ("graphdta-gat", "gatv2"):
+    for name in models:
         # Read one immutable byte sequence even if the original runner saves another epoch.
         data = (source / dataset / name / "best-development.pt").read_bytes()
         ck = torch.load(io.BytesIO(data), map_location="cpu", weights_only=True)
@@ -75,6 +75,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", choices=["davis", "kiba", "all"])
     parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--model", choices=["graphdta-gat", "gatv2"])
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     root = Path.cwd()
@@ -87,4 +88,5 @@ if __name__ == "__main__":
         parser.error("Use separate source and output folders")
     torch.set_num_threads(2)
     for dataset in ("davis", "kiba") if args.dataset == "all" else [args.dataset]:
-        run(root, dataset, args.source, args.output)
+        models = (args.model,) if args.model else ("graphdta-gat", "gatv2")
+        run(root, dataset, args.source, args.output, models)

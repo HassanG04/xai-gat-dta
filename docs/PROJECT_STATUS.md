@@ -1,4 +1,10 @@
-# Scratch regression revision · 15 December 2026
+# Scratch regression revision · 16 December 2026
+
+The [GATv2-CNN investigation](DEVELOPMENT_DIAGNOSTICS.md#gatv2-cnn-investigation-16-december-2026)
+found systematic underprediction on both datasets. A training-only bias
+adjustment improved isolated development copies. A small paired CPU pilot
+showed mixed results for the optional dropout change. The live GPU study,
+default models and primary evaluation protocol remain unchanged.
 
 The active research design trains all three regressors from random initialization. See the [implementation](AI_IMPLEMENTATION.md), [validation protocol](EXPERIMENT_PROTOCOL.md), [local commands](TRAINING_EXECUTION_GUIDE.md) and [original private approval](DATA_GOVERNANCE.md). Previous runtime and training artifacts are historical. No prior weights or performance numbers may enter this study.
 

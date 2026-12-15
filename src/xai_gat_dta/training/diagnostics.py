@@ -137,6 +137,58 @@ def dropout_probe(model, ds):
     return results
 
 
+@torch.inference_mode()
+def pooling_probe(model, ds, repeats=4):
+    """Isolate node dropout on fixed CPU rows and swap one pooled block at a time."""
+    if not isinstance(model, GATv2DTA) or model.training or next(model.parameters()).is_cuda:
+        raise ValueError("Use a CPU GATv2 checkpoint in evaluation mode")
+    if repeats < 1:
+        raise ValueError("Expected positive repeats")
+    indices = np.random.default_rng(42).choice(len(ds), min(128, len(ds)), replace=False)
+    labels = torch.tensor([ds.records[i].affinity for i in indices], dtype=torch.float64)
+    width = model.configuration["hidden"]
+    features = []
+
+    def encode():
+        features.clear()
+        hook = model.head.register_forward_pre_hook(lambda _, args: features.append(args[0]))
+        try:
+            for i in range(0, len(indices), 16):
+                _forward(model, ds, indices[i : i + 16])
+        finally:
+            hook.remove()
+        return torch.cat(features)
+
+    clean = encode()
+    base = model.head(clean).flatten()
+    shifts = {"node_only": [], "mean_block_only": [], "max_block_only": [], "head_only": []}
+    with torch.random.fork_rng(devices=[]):
+        try:
+            for i in range(repeats):
+                torch.random.default_generator.manual_seed(42 + i)
+                model.dropout.train()
+                noisy = encode()
+                model.dropout.eval()
+                shifts["node_only"].append(model.head(noisy).flatten() - base)
+                for name, start in (("mean_block_only", 0), ("max_block_only", width)):
+                    mixed = clean.clone()
+                    mixed[:, start : start + width] = noisy[:, start : start + width]
+                    shifts[name].append(model.head(mixed).flatten() - base)
+                model.head.train()
+                shifts["head_only"].append(model.head(clean).flatten() - base)
+                model.head.eval()
+        finally:
+            model.eval()
+    return {
+        "rows": len(indices),
+        "repeats": repeats,
+        "eval_bias": (base - labels).mean().item(),
+        "mean_prediction_shift_vs_eval": {
+            k: torch.stack(v).double().mean().item() for k, v in shifts.items()
+        },
+    }
+
+
 def diagnose(model, name, training, validation, expected_mse):
     """Fit the shift on training rows only. The caller supplies an isolated copy of the model."""
     if {r.sample_index for r in training} & {r.sample_index for r in validation}:
@@ -147,6 +199,7 @@ def diagnose(model, name, training, validation, expected_mse):
     y = np.array([r.affinity for r in training])
     p = graph_predictions(model, ds)
     modes = dropout_probe(model, ds)
+    extra = {"pooling_probe": pooling_probe(model, ds)} if isinstance(model, GATv2DTA) else {}
     del ds
     valid = DTADataset(validation, schema)
     v = np.array([r.affinity for r in validation])
@@ -164,4 +217,5 @@ def diagnose(model, name, training, validation, expected_mse):
         "training_offset": offset,
         "corrected_validation": error_summary(v, corrected),
         "dropout_probe_training_only": modes,
+        **extra,
     }
