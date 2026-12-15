@@ -15,6 +15,7 @@ from xai_gat_dta.data.benchmark import load_development_fold
 from xai_gat_dta.data.dataset import DTADataset, collate_dta
 from xai_gat_dta.models import build_dta_model, representation_schema
 from xai_gat_dta.training import fit, seed_everything
+from xai_gat_dta.training.diagnostics import initialize_training_mean
 
 parser = argparse.ArgumentParser()
 parser.add_argument("dataset", choices=["davis", "kiba"])
@@ -27,7 +28,14 @@ parser.add_argument("--patience", type=int)
 parser.add_argument("--batch-size", type=int)
 parser.add_argument("--learning-rate", type=float)
 parser.add_argument("--seed", type=int)
+parser.add_argument(
+    "--initialize-training-mean",
+    action="store_true",
+    help="Exploratory graph runs only. Initialize the output bias from this fold's training labels.",
+)
 args = parser.parse_args()
+if args.initialize_training_mean and args.model == "attentiondta":
+    parser.error("Training-mean initialization is only supported for the two graph models")
 repo = Path.cwd()
 settings = json.loads(args.config.read_text(encoding="utf-8"))
 epochs = args.epochs if args.epochs is not None else settings["epochs"]
@@ -55,6 +63,9 @@ def loader(ds, shuffle):
 seed_everything(seed)
 model_config = settings[args.model.replace("-", "_")]
 model = build_dta_model(args.model, model_config)
+extra = {}
+if args.initialize_training_mean:
+    extra = {"initial_output_bias": initialize_training_mean(model, train)}
 fit(
     model,
     loader(train_data, True),
@@ -79,7 +90,8 @@ fit(
             "patience": patience,
             "batch_size": batch_size,
             "learning_rate": learning_rate,
-            "protocol": "setting1-scratch-v2",
+            "protocol": "development-mean-init" if extra else "setting1-scratch-v2",
+            **extra,
         }
     ),
     encoding="utf-8",
