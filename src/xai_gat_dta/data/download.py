@@ -42,29 +42,61 @@ def source_path(root: Path, source: str, revision: str, dataset: str) -> Path:
 
 
 def acquire(root: Path, config: dict, dataset: str, archives: Path | None = None) -> None:
-    """Stage whole snapshots. Refuse conflicting existing data, including on retries."""
+    """Acquire a pinned snapshot without replacing valid local source files.
+
+    Each source is built in a temporary directory. Valid files from an interrupted
+    earlier run are reused, missing files are fetched, and a checksum-mismatched
+    existing file is left untouched and reported as an error.
+    """
     spec = config["datasets"][dataset]
     for source, upstream in config["sources"].items():
         repo, rev = upstream["repo"], upstream["revision"]
         dest = source_path(root, source, rev, dataset)
         dest.parent.mkdir(parents=True, exist_ok=True)
         manifest_path = root / "reports/data" / f"{dataset}_{source}_manifest.json"
-        if dest.exists() and manifest_path.exists():
-            prior = json.loads(manifest_path.read_text())
-            for path, entry in spec["files"].items():
-                digest = verify((dest / path).read_bytes(), entry, source)
-                if prior["files"][path]["sha256"] != digest or prior["revision"] != rev:
-                    raise ValueError("Existing manifest conflicts with source pin")
-            continue
         stem = f"{source}-{rev}"
+        prior = {}
+        if manifest_path.exists():
+            prior = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if prior.get("revision") != rev or prior.get("source") != repo or prior.get("dataset") != dataset:
+                raise ValueError(f"Existing manifest conflicts with pinned {source} snapshot")
+        file_manifest = {}
         with tempfile.TemporaryDirectory(dir=dest.parent) as staging:
             payload = Path(staging) / "snapshot"
-            manifest = {}
+            missing_files = []
             for path, entry in spec["files"].items():
+                local_file = dest / path
+                if local_file.is_file():
+                    body = local_file.read_bytes()
+                    digest = verify(body, entry, source)
+                    prior_file = prior.get("files", {}).get(path, {})
+                    if prior_file and prior_file.get("sha256") != digest:
+                        raise ValueError(f"Existing {source} manifest checksum conflicts for {path}")
+                    file_manifest[path] = prior_file or {
+                        "url": f"https://raw.githubusercontent.com/{repo}/{rev}/data/{dataset}/{path}",
+                        "transport": "pre-existing local source",
+                        "acquired_utc": None,
+                        "time_basis": "pre-existing bytes; acquisition time unknown",
+                        "bytes": len(body),
+                        "sha256": digest,
+                        "git_blob": entry[source.lower() + "_blob"],
+                    }
+                    if prior_file:
+                        print(f"{dataset}/{source}: reusing verified {path}")
+                    else:
+                        print(f"{dataset}/{source}: retaining verified pre-existing {path}")
+                    continue
+                if local_file.exists():
+                    raise ValueError(f"Expected a regular source file but found another path: {local_file}")
+                missing_files.append((path, entry))
+
+            for path, entry in missing_files:
                 url = f"https://raw.githubusercontent.com/{repo}/{rev}/data/{dataset}/{path}"
                 if archives is None:
                     with urlopen(url, timeout=45) as request:
                         body = request.read(entry["size"] + 1)
+                    if len(body) > entry["size"]:
+                        raise ValueError(f"Downloaded {source} file exceeds pinned size: {path}")
                     accessed = datetime.now(UTC)
                     transport = url
                 else:
@@ -80,7 +112,7 @@ def acquire(root: Path, config: dict, dataset: str, archives: Path | None = None
                 file = payload / path
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_bytes(body)
-                manifest[path] = {
+                file_manifest[path] = {
                     "url": url,
                     "transport": transport,
                     "acquired_utc": accessed.isoformat(),
@@ -89,21 +121,25 @@ def acquire(root: Path, config: dict, dataset: str, archives: Path | None = None
                     "sha256": digest,
                     "git_blob": entry[source.lower() + "_blob"],
                 }
-            if dest.exists():
-                for path, entry in spec["files"].items():
-                    verify((dest / path).read_bytes(), entry, source)
-            else:
+            if not dest.exists():
                 payload.rename(dest)
-            write_json(
-                manifest_path,
-                {
-                    "source": repo,
-                    "revision": rev,
-                    "dataset": dataset,
-                    "dataset_doi": spec["doi"],
-                    "benchmark_doi": upstream["doi"],
-                    "license": spec.get("bundle_license", "unresolved"),
-                    "transformation": "unchanged bytes",
-                    "files": manifest,
-                },
-            )
+            else:
+                for path, _entry in missing_files:
+                    staged_file = payload / path
+                    destination_file = dest / path
+                    destination_file.parent.mkdir(parents=True, exist_ok=True)
+                    if destination_file.exists():
+                        raise ValueError(f"Source file appeared during bootstrap; refusing overwrite: {destination_file}")
+                    os.replace(staged_file, destination_file)
+
+        manifest = {
+            "source": repo,
+            "revision": rev,
+            "dataset": dataset,
+            "dataset_doi": spec["doi"],
+            "benchmark_doi": upstream["doi"],
+            "license": spec.get("bundle_license", "unresolved"),
+            "transformation": "unchanged bytes",
+            "files": file_manifest,
+        }
+        write_json(manifest_path, manifest)

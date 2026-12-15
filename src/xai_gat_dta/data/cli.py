@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from zipfile import BadZipFile
 
+from .authorization import require_benchmark_authorization
 from .download import acquire, source_path, write_json
 from .eda import summarize
 from .preprocess import export, load
@@ -14,8 +15,10 @@ from .splits import compare
 
 def run(command: str, root: Path, cfg: dict, name: str, archives: Path | None = None) -> None:
     spec = cfg["datasets"][name]
-    if spec.get("research_use_status") != "verified" or not spec.get("use_evidence"):
-        raise ValueError("local research-use evidence unresolved; see docs/DATA_GOVERNANCE.md")
+    try:
+        require_benchmark_authorization(root, name, config=cfg)
+    except PermissionError as exc:
+        raise ValueError(f"local research-use evidence or private repository check failed: {exc}") from exc
     if command == "bootstrap":
         acquire(root, cfg, name, archives)
         print(f"{name}: verified both five-file source snapshots")

@@ -55,6 +55,7 @@ class DTADataset(Dataset):
         graph_fn = graphdta_graph_from_smiles if schema == "graphdta" else gatv2_graph_from_smiles
         drug_graphs: dict[str, Data] = {}
         smiles_by_id: dict[str, str] = {}
+        validated_embeddings: set[str] = set()
         for record in records:
             if not torch.isfinite(torch.tensor(record.affinity)):
                 raise ValueError(f"Non-finite affinity for sample {record.sample_index}")
@@ -69,8 +70,10 @@ class DTADataset(Dataset):
                 drug_graphs[record.drug_id] = graph_fn(record.smiles, molecule_id=record.drug_id)
             if schema == "gatv2":
                 emb = proteins[record.target_id]
-                if emb.ndim != 2 or not torch.isfinite(emb).all():
-                    raise ValueError(f"Invalid protein embedding for target {record.target_id}")
+                if record.target_id not in validated_embeddings:
+                    if emb.ndim != 2 or not torch.isfinite(emb).all():
+                        raise ValueError(f"Invalid protein embedding for target {record.target_id}")
+                    validated_embeddings.add(record.target_id)
         self.drug_graphs = drug_graphs
         self.proteins = proteins or {}
         self.protein_sequences = protein_sequences or {}

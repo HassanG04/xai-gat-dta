@@ -1,0 +1,63 @@
+{
+  "dataset": "davis",
+  "source_revisions": {
+    "DeepDTA": "a546a8433a6822e958f36171c4356ad6f414d623",
+    "GraphDTA": "6162245c6776684b391d30610850fe7077478435"
+  },
+  "manifests_match_pinned_sources_and_checksums": {
+    "DeepDTA": true,
+    "GraphDTA": true
+  },
+  "source_sha256_and_cross_source_checks_passed": {
+    "Y": true,
+    "folds/test_fold_setting1.txt": true,
+    "folds/train_fold_setting1.txt": true,
+    "ligands_can.txt": true,
+    "proteins.txt": true
+  },
+  "entity_counts": {
+    "drugs": 68,
+    "targets": 442
+  },
+  "matrix_shape": [
+    68,
+    442
+  ],
+  "expected_observed_pairs": 30056,
+  "missing_matrix_entries_unobserved": 0,
+  "development_fold_sizes": [
+    5010,
+    5009,
+    5009,
+    5009,
+    5009
+  ],
+  "fixed_test_rows": 5010,
+  "development_train_rows_per_validation_fold": [
+    20036,
+    20037,
+    20037,
+    20037,
+    20037
+  ],
+  "target_count_per_processed_snapshot": [
+    442,
+    442,
+    442,
+    442,
+    442
+  ],
+  "test_target_count": 442,
+  "development_test_indices_disjoint": true,
+  "drug_target_pairs_unique_and_disjoint": true,
+  "split_partition_exhaustive": true,
+  "affinity_labels_finite": true,
+  "entity_quality": {
+    "invalid_smiles": 0,
+    "duplicate_structure_excess": 0,
+    "duplicate_sequence_excess": 63,
+    "sequences_with_nonstandard_residues": 1
+  },
+  "esm_embeddings_created": false,
+  "training_started": false
+}

@@ -13,8 +13,13 @@ from xai_gat_dta.explain.grouped import (
 )
 from xai_gat_dta.explain.ig import integrated_gradients
 from xai_gat_dta.features.molecular import gatv2_graph_from_smiles, graphdta_graph_from_smiles
-from xai_gat_dta.models import GATv2DTA, GraphDTAGAT
-from xai_gat_dta.training.engine import fit
+from xai_gat_dta.models import (
+    GATv2DTA,
+    GraphDTAGAT,
+    build_dta_model,
+    representation_schema,
+)
+from xai_gat_dta.training.engine import fit, predict
 from xai_gat_dta.training.metrics import regression_metrics
 from xai_gat_dta.visualization import (
     save_group_attributions,
@@ -113,6 +118,15 @@ def test_model_forward_and_backward(device):
     pred.sum().backward()
 
 
+def test_model_factory_keeps_model_and_data_schemas_aligned():
+    assert representation_schema("graphdta-gat") == "graphdta"
+    assert representation_schema("gatv2") == "gatv2"
+    assert isinstance(build_dta_model("graphdta-gat", {"protein_length": 32}), GraphDTAGAT)
+    assert isinstance(build_dta_model("gatv2", {"protein_dim": 6, "hidden": 8}), GATv2DTA)
+    with pytest.raises(ValueError, match="Unknown DTA model"):
+        build_dta_model("deepdta")
+
+
 def test_graphdta_respects_configured_protein_length():
     graph, _ = _batch("graphdta")
     model = GraphDTAGAT(protein_length=32)
@@ -136,10 +150,16 @@ def test_dataset_pairing_and_batch_shapes():
     assert batch["drug_id"] == ["d1", "d2"]
 
 
-def test_graphdta_token_policy_and_gated_benchmark_access():
+def test_graphdta_token_policy_and_gated_benchmark_access(monkeypatch):
+    from xai_gat_dta.data import authorization
+
     assert graphdta_sequence_tokens("ACD").shape == (1000,)
     assert graphdta_sequence_tokens("ACDE" * 251).shape == (1000,)
-    with pytest.raises(PermissionError, match="unresolved"):
+    def reject_private_check(_repository):
+        raise PermissionError("Private repository verification failed in isolated test")
+
+    monkeypatch.setattr(authorization, "_verify_private_repository", reject_private_check)
+    with pytest.raises(PermissionError, match="(?i)private"):
         require_benchmark_authorization(Path.cwd(), "davis")
 
 
@@ -151,7 +171,7 @@ def test_grouped_permutation_shapley_and_metrics():
                                          [torch.tensor([0, 1]), torch.tensor([2])], permutations=8)
     assert torch.allclose(result, torch.tensor([3.0, 3.0]))
     metrics = regression_metrics([1, 2, 3], [1, 2, 3])
-    assert metrics["rmse"] == 0 and metrics["ci"] == 1
+    assert metrics["rmse"] == metrics["mae"] == 0 and metrics["ci"] == 1
 
 
 def test_captum_ig_and_grouped_shap_smoke(tmp_path):
@@ -192,15 +212,47 @@ def test_captum_ig_and_grouped_shap_smoke(tmp_path):
 
 
 def test_synthetic_smoke_training_both_models(tmp_path):
+    class ValidationLoader(list):
+        @property
+        def dataset(self):
+            return [self[0]]
+
     graph, protein, mask = _batch("gatv2")
     gatv2_batches = [{"graph": graph, "protein": protein, "protein_mask": mask,
-                      "target": torch.tensor([1., 2.])}]
+                      "target": torch.tensor([1., 2.]), "sample_index": torch.tensor([0, 1]),
+                      "drug_id": ["d1", "d2"], "target_id": ["p1", "p2"]}]
     model = GATv2DTA(protein_dim=6, hidden=8, heads=2)
-    history = fit(model, gatv2_batches, gatv2_batches, tmp_path / "gatv2", epochs=1, patience=1)
-    assert len(history) == 1 and (tmp_path / "gatv2/best.pt").exists()
+    gatv2_output = tmp_path / "gatv2"
+    history = fit(model, gatv2_batches, ValidationLoader(gatv2_batches), gatv2_output,
+                  epochs=1, patience=1)
+    assert len(history) == 1 and (gatv2_output / "best.pt").exists()
+    assert all(torch.isfinite(torch.tensor(history[0][key])) for key in ("train_mse", "validation_mse"))
+    assert (gatv2_output / "validation_metrics.json").exists()
+    assert (gatv2_output / "validation_predictions.csv").exists()
+    gatv2_checkpoint = torch.load(gatv2_output / "best.pt", map_location="cpu", weights_only=False)
+    assert gatv2_checkpoint["model_class"] == "GATv2DTA"
+    loaded_gatv2 = GATv2DTA(**gatv2_checkpoint["model_config"])
+    loaded_gatv2.load_state_dict(gatv2_checkpoint["model"])
+    y_true, y_pred, metadata = predict(loaded_gatv2, gatv2_batches, device="cpu")
+    assert len(y_true) == len(y_pred) == len(metadata) == 2
+    assert torch.isfinite(torch.tensor(y_pred)).all()
 
     graph, tokens = _batch("graphdta")
-    baseline_batches = [{"graph": graph, "protein": tokens, "target": torch.tensor([1., 2.])}]
+    baseline_batches = [{"graph": graph, "protein": tokens, "target": torch.tensor([1., 2.]),
+                         "sample_index": torch.tensor([2, 3]), "drug_id": ["d3", "d4"],
+                         "target_id": ["p3", "p4"]}]
     baseline = GraphDTAGAT()
-    history = fit(baseline, baseline_batches, baseline_batches, tmp_path / "baseline", epochs=1, patience=1)
-    assert len(history) == 1 and (tmp_path / "baseline/best.pt").exists()
+    baseline_output = tmp_path / "baseline"
+    history = fit(baseline, baseline_batches, ValidationLoader(baseline_batches), baseline_output,
+                  epochs=1, patience=1)
+    assert len(history) == 1 and (baseline_output / "best.pt").exists()
+    assert all(torch.isfinite(torch.tensor(history[0][key])) for key in ("train_mse", "validation_mse"))
+    assert (baseline_output / "validation_metrics.json").exists()
+    assert (baseline_output / "validation_predictions.csv").exists()
+    baseline_checkpoint = torch.load(baseline_output / "best.pt", map_location="cpu", weights_only=False)
+    assert baseline_checkpoint["model_class"] == "GraphDTAGAT"
+    loaded_baseline = GraphDTAGAT(**baseline_checkpoint["model_config"])
+    loaded_baseline.load_state_dict(baseline_checkpoint["model"])
+    y_true, y_pred, metadata = predict(loaded_baseline, baseline_batches, device="cpu")
+    assert len(y_true) == len(y_pred) == len(metadata) == 2
+    assert torch.isfinite(torch.tensor(y_pred)).all()

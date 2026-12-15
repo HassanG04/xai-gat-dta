@@ -8,7 +8,7 @@ def test_comparison_does_not_fill_missing_results_with_zero(tmp_path):
     root = tmp_path / "results"
     metrics_path = root / "davis" / "gatv2" / "test_predictions.metrics.json"
     metrics_path.parent.mkdir(parents=True)
-    metrics_path.write_text(json.dumps({"mse": 2, "rmse": 1.414, "ci": .7,
+    metrics_path.write_text(json.dumps({"mse": 2, "rmse": 1.414, "mae": 1.2, "ci": .7,
                                         "pearson": .5, "spearman": .4}), encoding="utf-8")
     output = tmp_path / "comparison"
     result = write_comparison(root, output, ["davis", "kiba"], ["graphdta-gat", "gatv2"])
@@ -17,7 +17,8 @@ def test_comparison_does_not_fill_missing_results_with_zero(tmp_path):
     missing = json.loads(result["missing_report"].read_text(encoding="utf-8"))
     assert len(rows) == 1
     assert rows[0]["dataset"] == "davis" and rows[0]["model"] == "gatv2"
-    assert all(float(rows[0][metric]) != 0 for metric in ("mse", "rmse", "ci", "pearson", "spearman"))
+    assert all(float(rows[0][metric]) != 0
+               for metric in ("mse", "rmse", "mae", "ci", "pearson", "spearman"))
     assert missing["expected_pairs"] == 4
     assert missing["available_pairs"] == 1
     assert len(missing["missing"]) == 3

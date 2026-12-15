@@ -1,0 +1,17 @@
+{
+  "started_utc": "2026-12-15T00:14:23.208681+00:00",
+  "completed_utc": "2026-12-15T00:39:24.355363+00:00",
+  "duration_seconds": 1501.1466912000324,
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "epochs_completed": 100,
+  "epochs_requested": 100,
+  "early_stopped": false,
+  "seed": 17,
+  "learning_rate": 0.0005,
+  "optimizer": "Adam",
+  "selection_metric": "validation_mse",
+  "best_validation_mse": 0.3206486619994074,
+  "gpu_peak_allocated_bytes": 123332608,
+  "gpu_peak_reserved_bytes": 167772160
+}

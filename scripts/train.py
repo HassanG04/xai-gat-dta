@@ -12,7 +12,7 @@ from xai_gat_dta.data.authorization import require_benchmark_authorization
 from xai_gat_dta.data.benchmark import load_development_fold
 from xai_gat_dta.data.dataset import DTADataset, collate_dta
 from xai_gat_dta.features.protein_esm import ESMEmbeddingService
-from xai_gat_dta.models import GATv2DTA, GraphDTAGAT
+from xai_gat_dta.models import build_dta_model, representation_schema
 from xai_gat_dta.training import fit, seed_everything
 
 parser = argparse.ArgumentParser()
@@ -36,7 +36,7 @@ learning_rate = args.learning_rate if args.learning_rate is not None else settin
 seed = args.seed if args.seed is not None else settings["seed"]
 require_benchmark_authorization(repo, args.dataset)
 train, validation, targets = load_development_fold(repo, args.dataset, args.fold)
-schema = "graphdta" if args.model == "graphdta-gat" else "gatv2"
+schema = representation_schema(args.model)
 embeddings = None
 if schema == "gatv2":
     from xai_gat_dta.features.protein_esm import ESMConfig
@@ -48,7 +48,7 @@ val_data = DTADataset(validation, embeddings, schema, protein_sequences=targets)
 loader = lambda ds, shuffle: DataLoader(ds, batch_size=batch_size, shuffle=shuffle,
                                          collate_fn=collate_dta, num_workers=0)
 seed_everything(seed)
-model = (GraphDTAGAT(**settings["graphdta_gat"]) if schema == "graphdta-gat"
-         else GATv2DTA(**settings["gatv2"]))
+model_config = settings["graphdta_gat"] if schema == "graphdta" else settings["gatv2"]
+model = build_dta_model(args.model, model_config)
 fit(model, loader(train_data, True), loader(val_data, False), args.output,
     epochs=epochs, patience=patience, learning_rate=learning_rate, seed=seed)

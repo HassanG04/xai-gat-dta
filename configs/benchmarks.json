@@ -1,5 +1,11 @@
 {
   "review_date": "2026-12-11",
+  "repository_access": {
+    "repository": "HassanG04/xai-gat-dta",
+    "required_visibility": "private",
+    "verification_command": "gh repo view HassanG04/xai-gat-dta --json nameWithOwner,isPrivate,url",
+    "must_verify_before_each_benchmark_access": true
+  },
   "sources": {
     "DeepDTA": {
       "repo": "hkmztrk/DeepDTA",
@@ -17,14 +23,46 @@
   "datasets": {
     "davis": {
       "doi": "10.1038/nbt.1990",
+      "authorization_record": {
+        "authorization_status": "approved_for_private_repository_use",
+        "approving_authority": "Hassan Gebril",
+        "approval_date": "2026-12-14",
+        "approval_source": "Email details supplied by the project owner; original correspondence remains outside Git",
+        "email_subject": "Request of paper data",
+        "approval_statement": "Your request was approved. You can work on the data ONLY if the repository is private.",
+        "private_repository_condition": "Repository HassanG04/xai-gat-dta must be verified private immediately before every benchmark access.",
+        "project_owner_attestation": {
+          "recorded_on": "2026-12-14",
+          "identity_basis": "Project-owner attestation conveyed by the user",
+          "datasets": ["davis", "kiba"],
+          "approved_operations": [
+            "private local training",
+            "local development validation",
+            "local fixed-test evaluation",
+            "upload aggregate experimental metrics, plots, and reports to the private repository"
+          ],
+          "not_authorized": [
+            "public dataset redistribution",
+            "public model-weight or checkpoint distribution",
+            "cloud upload",
+            "publication outside the private repository"
+          ]
+        },
+        "covered_bundle_pins": {
+          "DeepDTA": "a546a8433a6822e958f36171c4356ad6f414d623",
+          "GraphDTA": "6162245c6776684b391d30610850fe7077478435",
+          "version_scope_note": "These are the repository's exact pinned DAVIS benchmark bundle revisions; the approval is recorded for the project datasets, not as a general upstream license."
+        },
+        "evidence_reference": "User-provided email subject and quoted approval statement; source email is retained outside Git"
+      },
       "expected_shape": [
         68,
         442
       ],
       "expected_observed": 30056,
-      "research_use_status": "unresolved",
-      "use_terms": "The original Nature supplementary tables are publicly linked and citable, but the original release does not state a dataset license. The DeepDTA and GraphDTA five-file benchmark bundles have no explicit license.",
-      "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
+      "research_use_status": "verified",
+      "use_terms": "Private local training, development validation, fixed-test evaluation, and aggregate-result upload are authorized only while the repository is verified private. No public redistribution, public weights, cloud upload, or public publication is authorized. This permission does not assign an upstream license to the derived bundle.",
+      "use_evidence": "docs/DATA_GOVERNANCE.md#approval-record",
       "source_license": "not_stated",
       "source_license_evidence": [
         "https://www.nature.com/articles/nbt.1990",
@@ -68,19 +106,51 @@
           "sha256": "187cedeee10cd3b58af915a2861a5ed0c4ff42a2d728f4dea5e0b47e3d75b291"
         }
       },
-      "scope": "Local research use of the exact processed bundle remains pending a rights-holder or institutional determination. Keep existing records local.",
+      "scope": "Private-repository-only use for local training, development validation, fixed-test evaluation, and aggregate-result upload. Keep all benchmark records, caches, embeddings, and model weights local.",
       "bundle_license": "unresolved"
     },
     "kiba": {
       "doi": "10.1021/ci400709d",
+      "authorization_record": {
+        "authorization_status": "approved_for_private_repository_use",
+        "approving_authority": "Hassan Gebril",
+        "approval_date": "2026-12-14",
+        "approval_source": "Email details supplied by the project owner; original correspondence remains outside Git",
+        "email_subject": "Request of paper data",
+        "approval_statement": "Your request was approved. You can work on the data ONLY if the repository is private.",
+        "private_repository_condition": "Repository HassanG04/xai-gat-dta must be verified private immediately before every benchmark access.",
+        "project_owner_attestation": {
+          "recorded_on": "2026-12-14",
+          "identity_basis": "Project-owner attestation conveyed by the user",
+          "datasets": ["davis", "kiba"],
+          "approved_operations": [
+            "private local training",
+            "local development validation",
+            "local fixed-test evaluation",
+            "upload aggregate experimental metrics, plots, and reports to the private repository"
+          ],
+          "not_authorized": [
+            "public dataset redistribution",
+            "public model-weight or checkpoint distribution",
+            "cloud upload",
+            "publication outside the private repository"
+          ]
+        },
+        "covered_bundle_pins": {
+          "DeepDTA": "a546a8433a6822e958f36171c4356ad6f414d623",
+          "GraphDTA": "6162245c6776684b391d30610850fe7077478435",
+          "version_scope_note": "These are the repository's exact pinned KIBA benchmark bundle revisions; the approval is recorded for the project datasets, not as a general upstream license."
+        },
+        "evidence_reference": "User-provided email subject and quoted approval statement; source email is retained outside Git"
+      },
       "expected_shape": [
         2111,
         229
       ],
       "expected_observed": 118254,
-      "research_use_status": "unresolved",
-      "use_terms": "The original Zenodo record licenses its KIBA deposit CC BY 4.0. The DeepDTA and GraphDTA five-file benchmark bundles apply filtering, transformations and split files whose combined license is not stated.",
-      "use_evidence": "https://github.com/hkmztrk/DeepDTA/blob/a546a8433a6822e958f36171c4356ad6f414d623/data/README.md#for-using-the-folds",
+      "research_use_status": "verified",
+      "use_terms": "Private-repository-only use for local training, development validation, fixed-test evaluation, and aggregate-result upload is authorized. No public redistribution, public weights, cloud upload, or public publication is authorized. The upstream Zenodo deposit is CC BY 4.0; this permission does not determine the license of the derived bundle.",
+      "use_evidence": "docs/DATA_GOVERNANCE.md#approval-record",
       "source_license": "CC BY 4.0",
       "source_license_evidence": [
         "https://zenodo.org/records/5105698",
@@ -124,7 +194,7 @@
           "sha256": "2ba9dbc2959d88b0740aaf28828c4c611c2dbd1c2019547eb2ec1c3daa192604"
         }
       },
-      "scope": "The original Zenodo deposit is CC BY 4.0. Local research use of the exact processed benchmark bundle remains pending a determination covering the derived filtering and split files. Keep existing records local.",
+      "scope": "Private-repository-only use for local training, development validation, fixed-test evaluation, and aggregate-result upload. Keep all benchmark records, caches, embeddings, and model weights local.",
       "bundle_license": "unresolved"
     }
   }

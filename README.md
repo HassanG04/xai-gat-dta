@@ -12,7 +12,7 @@
   <img alt="PyTorch 2.11.0" src="https://img.shields.io/badge/PyTorch-2.11.0-EE4C2C?logo=pytorch&logoColor=white">
   <img alt="PyTorch Geometric 2.8.0" src="https://img.shields.io/badge/PyG-2.8.0-3C2179">
   <img alt="RDKit 2026.9.3" src="https://img.shields.io/badge/RDKit-2026.9.3-1E8A72">
-  <img alt="101 tests passing" src="https://img.shields.io/badge/tests-101%20passed-brightgreen">
+  <img alt="Automated regression test status" src="https://img.shields.io/badge/tests-regression%20suite-informational">
 </p>
 
 <p align="center">
@@ -35,14 +35,15 @@ The implemented systems are a **GraphDTA-GAT baseline**, a **proposed edge-aware
 
 > **Scientific scope and data status**
 >
-> - **DAVIS authorization is unresolved.**
-> - **KIBA authorization for the exact benchmark bundle is unresolved.**
-> - Real benchmark training has not been performed, and no DAVIS/KIBA performance results are available.
+> - **DAVIS and KIBA are authorized only for the recorded project uses while this GitHub repository is private.**
+> - The authorization gate checks repository identity and private visibility before benchmark access. Raw/processed benchmark files, embedding caches, and checkpoints must remain local.
+> - Authorized real benchmark training has started: all four three-epoch pilots and DAVIS GraphDTA-GAT five-fold development CV completed. The full experiment matrix is incomplete; no final refits or independent test metrics exist.
 > - Synthetic tests validate software behavior; they do not establish scientific or biological performance.
+> - Pilot metrics are development-fold diagnostics, not final estimates. Only DAVIS GraphDTA-GAT currently has a complete five-fold result.
 > - No performance superiority is claimed for the proposed GATv2 model.
 > - DeepDTA is not implemented as a model in this repository.
 >
-> Benchmark access remains blocked by the existing authorization gate. Do not run benchmark commands until an authorized maintainer records adequate rights evidence and updates the gate.
+> The approval email is recorded in [data governance](docs/DATA_GOVERNANCE.md#approval-record). It permits project work only while the repository is private. Public data/weight redistribution, cloud upload, and publication outside the private repository are not authorized.
 
 ## Architecture
 
@@ -149,20 +150,20 @@ python scripts/download_esm_model.py --output models/esm2_t12_35M
 python scripts/validate_esm_runtime.py --sequence-length 2150 --output artifacts/esm_runtime_validation.json
 ```
 
-No DAVIS/KIBA sample or benchmark training command is part of the quick start because authorization remains unresolved.
+No DAVIS/KIBA training is launched by the quick start. The gated local experiment runner and manual commands are documented in [`docs/TRAINING_EXECUTION_GUIDE.md`](docs/TRAINING_EXECUTION_GUIDE.md). It verifies repository privacy and dataset integrity before benchmark access. Raw or processed benchmark data, embedding caches, and checkpoints remain local.
 
 ## Validation
 
-- **Local regression suite:** 101 tests passed, including synthetic one-epoch training for both architectures, molecular graph and batching tests, CPU and available-CUDA forwards, Integrated Gradients, grouped SHAP, visualization, and comparison handling.
+- **Automated tests:** `110 passed` on the current feature branch. Upstream PyTorch/PyG emitted deprecation warnings; no tests failed. Tests use synthetic examples and do not establish scientific performance.
 - **Hosted CI:** [CPU checks passed for the feature commit](https://github.com/HassanG04/xai-gat-dta/actions/runs/49335556580). CI installs CPU PyTorch and runs dependency checks, package/import smoke tests, Ruff, and pytest.
 - **Actual ESM-2 checkpoint:** the pinned tokenizer and checkpoint were loaded locally and exercised on a synthetic 2,150-residue sequence. The result was finite `[2150, 480]`; overlap reconstruction matched exactly and the persistent cache was reused. The validation record reports 139,524,096 peak allocated bytes and 178,257,920 peak reserved bytes on an RTX 3070 Ti Laptop GPU. See [`esm_runtime_validation_final2.json`](reports/esm_runtime_validation_final2.json).
-- **Real benchmark experiments:** none. Synthetic validation is not a substitute for authorized, reproducible DAVIS/KIBA experiments.
+- **Real benchmark experiments:** four three-epoch pilots completed; DAVIS GraphDTA-GAT completed five-fold development validation; DAVIS GATv2 completed fold 0 only. KIBA CV, the remaining DAVIS GATv2 folds, all final refits, fixed-test evaluations, and benchmark explainability runs are incomplete. The [final experimental report](reports/FINAL_EXPERIMENTAL_REPORT.md) and [`reports/experiment_results/`](reports/experiment_results/fullmatrix-20261215/) contain actual aggregate metrics, epoch histories, metadata, and learning curves. They exclude validation predictions, weights, raw benchmark files, ESM weights, and caches. No independent test results are available.
 
 ## Dataset Governance
 
-DAVIS is **unresolved** because the reviewed sources do not state a license for the exact derived benchmark bundle. KIBA’s original Zenodo deposit identifies CC BY 4.0, but authorization for the exact filtered/transformed benchmark package and fold files is **unresolved**. These are separate benchmark tasks with different label scales and must not be treated as equivalent targets.
+Project use of the pinned DAVIS and KIBA benchmark bundles is authorized only under the conditions in the [approval record](docs/DATA_GOVERNANCE.md#approval-record), including a live private-repository check. This scoped permission does not change upstream licensing: the derived benchmark bundle license remains unresolved, and no public redistribution of data or weights, cloud upload, or external publication is authorized. DAVIS and KIBA remain separate tasks with different label scales and must not be treated as equivalent targets.
 
-The authorization gate remains enabled. Do not access benchmark records, train or evaluate on them, or share benchmark-derived weights until the rights determination for the exact bundle and intended use is documented and an authorized maintainer updates the gate. Read the [provenance and authorization report](reports/DATASET_PROVENANCE_AUTHORIZATION.md), [data governance notes](docs/DATA_GOVERNANCE.md), and [benchmark configuration](configs/benchmarks.json).
+The authorization gate remains enabled and requires authenticated GitHub CLI confirmation that this repository is private immediately before dataset access. Read the [provenance and authorization report](reports/DATASET_PROVENANCE_AUTHORIZATION.md), [data governance notes](docs/DATA_GOVERNANCE.md), and [benchmark configuration](configs/benchmarks.json).
 
 ## Documentation
 

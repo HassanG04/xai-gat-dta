@@ -15,7 +15,7 @@ from xai_gat_dta.data.authorization import require_benchmark_authorization
 from xai_gat_dta.data.benchmark import load_benchmark_records
 from xai_gat_dta.data.dataset import DTADataset, collate_dta
 from xai_gat_dta.features.protein_esm import ESMEmbeddingService
-from xai_gat_dta.models import GATv2DTA, GraphDTAGAT
+from xai_gat_dta.models import build_dta_model, representation_schema
 from xai_gat_dta.training import predict, regression_metrics
 from xai_gat_dta.visualization import save_prediction_scatter
 
@@ -28,7 +28,7 @@ args = parser.parse_args()
 repo = Path.cwd()
 require_benchmark_authorization(repo, args.dataset)
 records, targets = load_benchmark_records(repo, args.dataset, 0, "test")
-schema = "graphdta" if args.model == "graphdta-gat" else "gatv2"
+schema = representation_schema(args.model)
 embeddings = None
 if schema == "gatv2":
     service = ESMEmbeddingService(Path("artifacts/esm_cache"))
@@ -37,8 +37,7 @@ if schema == "gatv2":
 dataset = DTADataset(records, embeddings, schema, protein_sequences=targets)
 loader = DataLoader(dataset, batch_size=32, shuffle=False, collate_fn=collate_dta, num_workers=0)
 payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-model = (GraphDTAGAT(**payload.get("model_config", {})) if schema == "graphdta"
-         else GATv2DTA(**payload.get("model_config", {})))
+model = build_dta_model(args.model, payload.get("model_config", {}))
 model.load_state_dict(payload["model"])
 y_true, y_pred, metadata = predict(model, loader)
 args.output.parent.mkdir(parents=True, exist_ok=True)

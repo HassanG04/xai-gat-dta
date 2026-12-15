@@ -15,7 +15,7 @@ from xai_gat_dta.data.authorization import require_benchmark_authorization
 from xai_gat_dta.data.benchmark import load_development_fold
 from xai_gat_dta.data.dataset import DTADataset, collate_dta
 from xai_gat_dta.features.protein_esm import ESMConfig, ESMEmbeddingService
-from xai_gat_dta.models import GATv2DTA, GraphDTAGAT
+from xai_gat_dta.models import build_dta_model, representation_schema
 from xai_gat_dta.training import fit_fixed_epochs, seed_everything
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -40,7 +40,7 @@ for fold in range(5):
 epochs = statistics.median(best_epochs)
 train, validation, targets = load_development_fold(repo, args.dataset, 0)
 records = sorted(train + validation, key=lambda record: record.sample_index)
-schema = "graphdta" if args.model == "graphdta-gat" else "gatv2"
+schema = representation_schema(args.model)
 embeddings = None
 if schema == "gatv2":
     service = ESMEmbeddingService(Path("artifacts/esm_cache"), ESMConfig(**settings["esm"]))
@@ -50,8 +50,8 @@ dataset = DTADataset(records, embeddings, schema, protein_sequences=targets)
 loader = DataLoader(dataset, batch_size=settings["batch_size"], shuffle=True,
                     collate_fn=collate_dta, num_workers=0)
 seed_everything(settings["seed"])
-model = (GraphDTAGAT(**settings["graphdta_gat"]) if schema == "graphdta"
-         else GATv2DTA(**settings["gatv2"]))
+model_config = settings["graphdta_gat"] if schema == "graphdta" else settings["gatv2"]
+model = build_dta_model(args.model, model_config)
 fit_fixed_epochs(model, loader, args.output, epochs=int(epochs),
                  learning_rate=settings["learning_rate"], seed=settings["seed"])
 (args.output / "refit_protocol.json").write_text(json.dumps({

@@ -1,0 +1,6 @@
+﻿{
+    "duration_seconds":  1499.2609880999998,
+    "fold":  2,
+    "model":  "graphdta-gat",
+    "dataset":  "davis"
+}
