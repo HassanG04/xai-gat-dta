@@ -65,10 +65,10 @@ Audit all development and test fold index sets:
 
 | Model | Citation | Source |
 |---|---|---|
-| DeepDTA (CNN drug + CNN protein) | Öztürk et al. (2018), Bioinformatics, https://doi.org/10.1093/bioinformatics/bty593 | https://github.com/hkmztrk/DeepDTA |
-| GraphDTA (graph drug + CNN protein) | Nguyen et al. (2021), Bioinformatics, https://doi.org/10.1093/bioinformatics/btaa921 | https://github.com/thinng/GraphDTA |
+| AttentionDTA (sequence CNNs with two-sided attention) | Zhao et al., [IEEE/ACM TCBB](https://doi.org/10.1109/TCBB.2022.3170365) | https://github.com/zhaoqichang/AttentionDTA_TCBB |
+| GraphDTA-GAT (graph and protein CNN) | Nguyen et al., [Bioinformatics](https://doi.org/10.1093/bioinformatics/btaa921) | https://github.com/thinng/GraphDTA |
 
-Reproduce DeepDTA architecture and published GraphDTA variants. Predeclare GraphDTA-GIN for DAVIS and GraphDTA-GAT-GCN for KIBA if consistent with original tables; alternatively select one variant on development folds and explain. Do not choose the variant by our test performance. Verify variant details, original preprocessing, sequence vocabularies/lengths, pooling, loss, and reported metrics against the papers and upstream code. Document porting differences and original license before copying any code. Run both models ourselves; a table of published numbers alone is not benchmarking.
+Use separate matched comparisons with GATv2 on both datasets. DeepDTA remains a benchmark source. GraphDTA uses Setting 1. The TCBB comparison requires a verified order mapping and authorization for the outer splits. See [the protocol](docs/EXPERIMENT_PROTOCOL.md). Publish reference and measured tables separately.
 
 ## Metrics and reporting
 

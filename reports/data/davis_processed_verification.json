@@ -58,6 +58,67 @@
     "duplicate_sequence_excess": 63,
     "sequences_with_nonstandard_residues": 1
   },
-  "esm_embeddings_created": false,
+  "processed_sha256": {
+    "development.csv": "74f688dce80a34a11d651f94333498351badb6c97f0b796806078c4d09ddd0de",
+    "test.csv": "b1e57144a626f01f0a08fda7e34e1daf6a26c32490c047622f88caf41064c9a6",
+    "drugs.csv": "efc7e8f7e0917db6e5a15a5806ede7ab9a8ae92953ca2fc66d25d0ff1817d94d",
+    "targets.csv": "f27349b9fb4629ee27568f25d05700bfe08a3b05d553ea538e9bed2700f75bd1",
+    "affinity_raw.npy": "1a19aaa833991d6ef3528e942a06cde75a6caf9f26cb1fc2c6a77dacc302edea"
+  },
+  "equivalent_inputs": {
+    "structure_sequence": {
+      "train_validation_shared_keys": [
+        523,
+        482,
+        508,
+        498,
+        509
+      ],
+      "development_test_shared_keys": 577,
+      "conflicting_development_keys": 450,
+      "additional_truncation_collisions": 0
+    },
+    "graphdta": {
+      "train_validation_shared_keys": [
+        523,
+        482,
+        508,
+        498,
+        509
+      ],
+      "development_test_shared_keys": 577,
+      "conflicting_development_keys": 450,
+      "additional_truncation_collisions": 0
+    },
+    "attentiondta": {
+      "train_validation_shared_keys": [
+        523,
+        482,
+        508,
+        498,
+        509
+      ],
+      "development_test_shared_keys": 577,
+      "conflicting_development_keys": 450,
+      "additional_truncation_collisions": 0
+    },
+    "gatv2": {
+      "train_validation_shared_keys": [
+        523,
+        482,
+        508,
+        498,
+        509
+      ],
+      "development_test_shared_keys": 577,
+      "conflicting_development_keys": 450,
+      "additional_truncation_collisions": 0
+    },
+    "truncated_unique_fraction": {
+      "graphdta_protein": 0.20052770448548812,
+      "attentiondta_protein": 0.12401055408970976,
+      "attentiondta_smiles": 0.0
+    }
+  },
   "training_started": false
 }

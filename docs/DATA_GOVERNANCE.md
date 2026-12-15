@@ -38,3 +38,9 @@ The project records upstream source terms separately from the scoped private-use
 The legacy Y files use pickle protocol 2 and contiguous little-endian float64 buffers. The importer parses opcodes as inert data and recognizes the inspected ndarray layout. It never invokes pickle deserialization, Python reducers or constructors from the file. The local derived matrix is a numeric NPY file. Load it with `allow_pickle=False`.
 
 All input content remains local. Only source pins, acquisition metadata, counts, split digests and aggregate EDA are eligible for the private code repository. No per-target records, drug identifiers, sequences, SMILES, individual labels, fold index lists, trained weights or credentials were staged.
+
+## Scratch study limits
+
+The private approval applies to the named source revisions only. No permission to download an additional TCBB data bundle, run alternate nested testing or upload private files to hosted notebooks is inferred. The TCBB runner requires a separate review record. Only the synthetic demonstration runs in CI and hosted Colab. The full identity audit may read both partitions. Training verifies the development export against its own SHA-256 and the per-fold label digests without opening the raw matrix or test table. Model inputs use only structures and amino acid sequences.
+
+The original correspondence was outside the checkout. The basis for this revision is the owner's recorded authorization. No general upstream license or redistribution right has been established.

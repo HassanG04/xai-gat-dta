@@ -33,7 +33,7 @@ xai-gat-dta/
     __init__.py
     data/{download,preprocess,splits,eda}.py
     features/{molecular,protein}.py
-    models/{deepdta,graphdta,gat_esm}.py
+    models/{attentiondta,graphdta,gatv2_dta}.py
     training/{train,evaluate,metrics}.py
     xai/{attribution,faithfulness,structural_validation}.py
     utils/{reproducibility,manifest}.py
@@ -77,7 +77,7 @@ The layout is a target, not a claim every module is implemented. During P0/P1, c
 
 ## Environment setup
 
-Check `python --version`, `git --version`, `gh --version`, OS and available CPU/GPU. Use actual compatible tested versions of PyTorch, PyTorch Geometric, RDKit, NumPy, pandas, scikit-learn, SciPy, PyYAML, matplotlib, Captum, transformers (ESM-2), and optional SHAP, requests, tqdm, Jupyter. Pick compatible binary wheels for the OS and CUDA version; document official PyTorch install instructions if needed. Do not blindly install an untested version matrix. PLIP can be a separate documented environment if its dependencies conflict. Do not rely on an obsolete TensorFlow 1.x stack for the main environment; reimplement baselines faithfully in modern PyTorch, preserving original architecture and documenting differences, or use isolated upstream environments if licensing and runtime permit.
+Check `python --version`, `git --version`, `gh --version`, OS and available CPU/GPU. Use actual compatible tested versions of PyTorch, PyTorch Geometric, RDKit, NumPy, pandas, scikit-learn, SciPy, PyYAML, matplotlib, Captum, permutation SHAP, requests, tqdm, Jupyter. Pick compatible binary wheels for the OS and CUDA version; document official PyTorch install instructions if needed. Do not blindly install an untested version matrix. PLIP can be a separate documented environment if its dependencies conflict. Do not rely on an obsolete TensorFlow 1.x stack for the main environment; reimplement baselines faithfully in modern PyTorch, preserving original architecture and documenting differences, or use isolated upstream environments if licensing and runtime permit.
 
 Example commands (run only after dependency pins have been selected and written):
 
@@ -116,7 +116,7 @@ If remote creation fails, do not claim success; provide the real error without l
 
 - CI on pushes and pull requests: CPU setup, dependency install, lint (`ruff check`), unit tests (`pytest`), import/synthetic-data smoke test. No external dataset, token, GPU or paid resource required for ordinary CI.
 - Separately expose opt-in manual dataset audits; never download unverified pickle files in routine untrusted CI.
-- Main should remain runnable. Branch examples: `feat/data-pipeline`, `feat/baselines`, `feat/gat-esm`, `feat/xai`, `docs/submission`.
+- Main should remain runnable. Branch examples: `feat/data-pipeline`, `feat/baselines`, `feat/gatv2-cnn`, `feat/xai`, `docs/submission`.
 - Require one teammate review for changes when repository permissions permit; if private-plan branch protection is unavailable, document a manual review policy.
 - Avoid committing generated binary models and raw data. Keep dataset manifests and reproducibility commands instead.
 

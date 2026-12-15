@@ -1,3 +1,5 @@
+> Historical project record from revision 452f505. All earlier experiments are excluded from the scratch regression comparison. See [current status](../docs/PROJECT_STATUS.md).
+
 # XAI-GAT-DTA Experimental Report
 
 > **Execution status: incomplete.** This report records only artifacts and runs that completed. The full four-way experiment matrix, final refits, fixed-test evaluations, and trained-model explainability have not completed. Pilot metrics below are development-fold diagnostics, not independent test results or evidence of comparative superiority.

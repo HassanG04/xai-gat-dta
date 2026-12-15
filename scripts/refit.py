@@ -14,13 +14,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from xai_gat_dta.data.authorization import require_benchmark_authorization
 from xai_gat_dta.data.benchmark import load_development_fold
 from xai_gat_dta.data.dataset import DTADataset, collate_dta
-from xai_gat_dta.features.protein_esm import ESMConfig, ESMEmbeddingService
 from xai_gat_dta.models import build_dta_model, representation_schema
 from xai_gat_dta.training import fit_fixed_epochs, seed_everything
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("dataset", choices=["davis", "kiba"])
-parser.add_argument("--model", choices=["graphdta-gat", "gatv2"], required=True)
+parser.add_argument("--model", choices=["graphdta-gat", "gatv2", "attentiondta"], required=True)
 parser.add_argument("--cv-root", type=Path, required=True)
 parser.add_argument("--output", type=Path, required=True)
 parser.add_argument("--config", type=Path, default=Path("configs/ai_defaults.json"))
@@ -36,26 +35,63 @@ for fold in range(5):
     checkpoint_path = args.cv_root / f"fold_{fold}" / "best.pt"
     if not checkpoint_path.exists():
         raise FileNotFoundError(f"Missing validation-selected checkpoint: {checkpoint_path}")
-    best_epochs.append(int(torch.load(checkpoint_path, map_location="cpu", weights_only=False)["epoch"]))
+    selection = json.loads((checkpoint_path.parent / "selection.json").read_text())
+    required = {
+        "model": args.model,
+        "dataset": args.dataset,
+        "fold": fold,
+        "seed": settings["seed"],
+        "settings": settings,
+        "epochs": settings["epochs"],
+        "patience": settings["patience"],
+        "batch_size": settings["batch_size"],
+        "learning_rate": settings[
+            "attention_learning_rate" if args.model == "attentiondta" else "learning_rate"
+        ],
+        "protocol": "setting1-scratch-v2",
+    }
+    if selection != required:
+        raise ValueError("Mismatched fold, seed, protocol or hyperparameters")
+    best_epochs.append(
+        int(torch.load(checkpoint_path, map_location="cpu", weights_only=True)["epoch"])
+    )
 epochs = statistics.median(best_epochs)
 train, validation, targets = load_development_fold(repo, args.dataset, 0)
 records = sorted(train + validation, key=lambda record: record.sample_index)
 schema = representation_schema(args.model)
-embeddings = None
-if schema == "gatv2":
-    service = ESMEmbeddingService(Path("artifacts/esm_cache"), ESMConfig(**settings["esm"]))
-    used_targets = {record.target_id for record in records}
-    embeddings = {tid: service.embed(targets[tid]) for tid in used_targets}
-dataset = DTADataset(records, embeddings, schema, protein_sequences=targets)
-loader = DataLoader(dataset, batch_size=settings["batch_size"], shuffle=True,
-                    collate_fn=collate_dta, num_workers=0)
+dataset = DTADataset(records, schema)
+loader = DataLoader(
+    dataset, batch_size=settings["batch_size"], shuffle=True, collate_fn=collate_dta, num_workers=0
+)
 seed_everything(settings["seed"])
-model_config = settings["graphdta_gat"] if schema == "graphdta" else settings["gatv2"]
+model_config = settings[args.model.replace("-", "_")]
 model = build_dta_model(args.model, model_config)
-fit_fixed_epochs(model, loader, args.output, epochs=int(epochs),
-                 learning_rate=settings["learning_rate"], seed=settings["seed"])
-(args.output / "refit_protocol.json").write_text(json.dumps({
-    "training_partitions": "all five development folds",
-    "epoch_policy": "median of five validation-selected best epochs",
-    "epochs": int(epochs), "test_used_for_selection": False
-}, indent=2), encoding="utf-8")
+fit_fixed_epochs(
+    model,
+    loader,
+    args.output,
+    epochs=int(epochs),
+    learning_rate=settings[
+        "attention_learning_rate" if args.model == "attentiondta" else "learning_rate"
+    ],
+    seed=settings["seed"],
+)
+(args.output / "refit_protocol.json").write_text(
+    json.dumps(
+        {
+            "model": args.model,
+            "dataset": args.dataset,
+            "seed": settings["seed"],
+            "protocol": "setting1-scratch-v2",
+            "sha256": __import__("hashlib")
+            .sha256((args.output / "final.pt").read_bytes())
+            .hexdigest(),
+            "training_partitions": "all five development folds",
+            "epoch_policy": "median of five validation-selected best epochs",
+            "epochs": int(epochs),
+            "test_used_for_selection": False,
+        },
+        indent=2,
+    ),
+    encoding="utf-8",
+)

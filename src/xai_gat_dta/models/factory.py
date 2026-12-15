@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from torch import nn
 
+from .attentiondta import AttentionDTA
 from .gatv2_dta import GATv2DTA
 from .graphdta import GraphDTAGAT
 
@@ -14,6 +15,8 @@ def representation_schema(model_name: str) -> str:
         return "graphdta"
     if model_name == "gatv2":
         return "gatv2"
+    if model_name == "attentiondta":
+        return "attentiondta"
     raise ValueError(f"Unknown DTA model: {model_name}")
 
 
@@ -24,4 +27,6 @@ def build_dta_model(model_name: str, model_config: dict | None = None) -> nn.Mod
         return GraphDTAGAT(**config)
     if model_name == "gatv2":
         return GATv2DTA(**config)
+    if model_name == "attentiondta":
+        return AttentionDTA(**config)
     raise ValueError(f"Unknown DTA model: {model_name}")

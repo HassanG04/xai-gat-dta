@@ -38,7 +38,7 @@ def concordance_index(y_true, y_pred) -> float:
         for rank in group:
             less_or_equal = prefix(int(rank))
             less = prefix(int(rank) - 1)
-            concordant += less + .5 * (less_or_equal - less)
+            concordant += less + 0.5 * (less_or_equal - less)
         comparable += previous * len(group)
         for rank in group:
             insert(int(rank))
@@ -52,8 +52,14 @@ def regression_metrics(y_true, y_pred) -> dict[str, float]:
     if y.shape != p.shape or not np.isfinite(y).all() or not np.isfinite(p).all():
         raise ValueError("Metrics need equal-length finite arrays")
     residual = y - p
-    mse = float(np.mean(residual ** 2))
-    return {"mse": mse, "rmse": float(np.sqrt(mse)), "mae": float(np.mean(np.abs(residual))),
-            "ci": concordance_index(y, p),
-            "pearson": float(pearsonr(y, p).statistic) if np.std(y) and np.std(p) else float("nan"),
-            "spearman": float(spearmanr(y, p).statistic) if np.std(y) and np.std(p) else float("nan")}
+    mse = float(np.mean(residual**2))
+    total = float(np.sum((y - y.mean()) ** 2))
+    return {
+        "r2": 1 - float(residual @ residual) / total if total else float("nan"),
+        "mse": mse,
+        "rmse": float(np.sqrt(mse)),
+        "mae": float(np.mean(np.abs(residual))),
+        "ci": concordance_index(y, p),
+        "pearson": float(pearsonr(y, p).statistic) if np.std(y) and np.std(p) else float("nan"),
+        "spearman": float(spearmanr(y, p).statistic) if np.std(y) and np.std(p) else float("nan"),
+    }

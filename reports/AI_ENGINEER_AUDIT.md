@@ -1,3 +1,5 @@
+> Historical project record from revision 452f505. All earlier experiments are excluded from the scratch regression comparison. See [current status](../docs/PROJECT_STATUS.md).
+
 # Comprehensive AI and Explainability Engineering Audit
 
 **Audit date:** 2026-12-11

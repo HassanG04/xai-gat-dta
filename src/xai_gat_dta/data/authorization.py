@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -29,8 +30,10 @@ def _verify_private_repository(repository: str) -> None:
         details = json.loads(result.stdout)
     except json.JSONDecodeError as exc:
         raise PermissionError("gh CLI returned invalid repository visibility data") from exc
-    if (details.get("nameWithOwner", "").casefold() != repository.casefold()
-            or details.get("isPrivate") is not True):
+    if (
+        details.get("nameWithOwner", "").casefold() != repository.casefold()
+        or details.get("isPrivate") is not True
+    ):
         raise PermissionError(
             f"Repository {repository} is not verified private; benchmark access is blocked"
         )
@@ -39,10 +42,19 @@ def _verify_private_repository(repository: str) -> None:
 def require_benchmark_authorization(
     repo_root: Path, dataset: str, *, config: dict | None = None
 ) -> dict:
-    if config is None:
-        config = json.loads(
-            (repo_root / "configs/benchmarks.json").read_text(encoding="utf-8")
+    if any(
+        os.getenv(k)
+        for k in (
+            "COLAB_RELEASE_TAG",
+            "COLAB_BACKEND_VERSION",
+            "COLAB_GPU",
+            "XAI_HOSTED",
+            "GITHUB_ACTIONS",
         )
+    ):
+        raise PermissionError("Benchmark processing requires a private local runtime")
+    if config is None:
+        config = json.loads((repo_root / "configs/benchmarks.json").read_text(encoding="utf-8"))
     entry = config["datasets"][dataset]
     authorization = entry.get("authorization_record", {})
     repository_access = config.get("repository_access", {})
@@ -62,9 +74,7 @@ def require_benchmark_authorization(
         "publication outside the private repository",
     }
     pins = authorization.get("covered_bundle_pins", {})
-    pinned_versions_match = {
-        source: pins.get(source) for source in config.get("sources", {})
-    } == {
+    pinned_versions_match = {source: pins.get(source) for source in config.get("sources", {})} == {
         source: details.get("revision") for source, details in config.get("sources", {}).items()
     }
     if (

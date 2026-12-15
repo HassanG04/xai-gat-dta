@@ -7,10 +7,10 @@ Names, GitHub usernames, deadlines, grading rubric beyond supplied requirements,
 | Workstream | Member A — data and benchmarking | Member B — model and explainability |
 |---|---|---|
 | P0 scaffold | Environment, Git/CI, provenance structure | Review layout, config and smoke tests |
-| P1 datasets | Download, split audit, preprocessing, EDA | Independent audit and RDKit/ESM feasibility |
-| P2 baselines | DeepDTA implementation/reproduction | GraphDTA implementation/reproduction |
-| P3 proposed model | Evaluation harness, ablations, reproducibility | GATv2/ESM-2 implementation and training |
-| P4 XAI | PDB/UniProt/ChEMBL mapping and biological validation | Integrated Gradients, SHAP if feasible, faithfulness |
+| P1 datasets | Download, split audit, preprocessing, EDA | Independent audit and RDKit/token feasibility |
+| P2 baselines | AttentionDTA implementation and split review | GraphDTA implementation/reproduction |
+| P3 proposed model | Evaluation harness, ablations, reproducibility | GATv2 and multiscale CNN implementation and training |
+| P4 XAI | PDB/UniProt/ChEMBL mapping and biological validation | Integrated Gradients, grouped SHAP, faithfulness |
 | P5 final | Source package, data scripts, results and methodology slides | Architecture, XAI, results/limitations slides, joint rehearsal |
 
 Use issues with a definition of done, feature branches and review by the other member. Record actual contributions, PRs, tests and experiment IDs in `docs/CONTRIBUTIONS.md`. Do not fabricate commit history or contribution percentages.
@@ -28,7 +28,7 @@ Use issues with a definition of done, feature branches and review by the other m
 | 9 | Final evaluation and results | Clean test evaluation and reproducibility review |
 | 10 | P5 packaging and slides | Clean-checkout test, submission review |
 
-If time or compute is tight, reduce hyperparameter grid, use ESM-2 8M, cache features, and defer SHAP/cold-start extras before dropping mandatory items. Any change to the two-dataset scope or published comparison protocol requires instructor approval. Do not cut biological validation or baseline reruns to make a demo.
+If time or compute is tight, reduce hyperparameter grid, cache deterministic graph inputs and defer optional cold-start experiments before dropping mandatory items. Any change to the two-dataset scope or published comparison protocol requires instructor approval. Do not cut biological validation or baseline reruns to make a demo.
 
 ## Google Classroom required deliverables
 
@@ -56,7 +56,7 @@ XAI-GAT-DTA_Submission/
 3. Research question, contribution and limitations of existing methods.
 4. Verified dataset provenance, sizes, and preprocessing.
 5. Published baselines and identical Setting 1 split; leakage prevention.
-6. Proposed GATv2 + frozen ESM-2 architecture.
+6. Proposed GATv2 + multiscale CNN architecture.
 7. Experimental configuration and MSE/RMSE/CI definitions.
 8. Actual results compared with reproduced baselines (published results separately labeled).
 9. Ablation results and optional cold-start assessment if completed.
@@ -70,7 +70,7 @@ XAI-GAT-DTA_Submission/
 - [ ] DAVIS and KIBA counts, fold indices and GraphDTA/DeepDTA equality verified.
 - [ ] Two published baselines actually reproduced; protocol and metrics shared; instructor-approved deviation if needed.
 - [ ] No test leakage from model selection or XAI tuning.
-- [ ] GATv2 + frozen ESM-2 trained; actual evaluation and ablations reported.
+- [ ] GATv2 + multiscale CNN trained; actual evaluation and ablations reported.
 - [ ] XAI faithful and validated against known experimental ligand-target evidence; coverage and limitations stated.
 - [ ] Source code, requirements.txt, config, tests, dataset scripts and README present.
 - [ ] Clean checkout setup and rerun instructions tested by the other member; optional notebook runs from clean kernel.

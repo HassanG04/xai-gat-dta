@@ -17,10 +17,50 @@ GATV2_BOND_FEATURE_DIM = 14
 
 # These categories and their order match GraphDTA's pinned create_data.py.
 _GRAPHDTA_ELEMENTS = (
-    "C", "N", "O", "S", "F", "Si", "P", "Cl", "Br", "Mg", "Na", "Ca",
-    "Fe", "As", "Al", "I", "B", "V", "K", "Tl", "Yb", "Sb", "Sn", "Ag",
-    "Pd", "Co", "Se", "Ti", "Zn", "H", "Li", "Ge", "Cu", "Au", "Ni", "Cd",
-    "In", "Mn", "Zr", "Cr", "Pt", "Hg", "Pb", "Unknown",
+    "C",
+    "N",
+    "O",
+    "S",
+    "F",
+    "Si",
+    "P",
+    "Cl",
+    "Br",
+    "Mg",
+    "Na",
+    "Ca",
+    "Fe",
+    "As",
+    "Al",
+    "I",
+    "B",
+    "V",
+    "K",
+    "Tl",
+    "Yb",
+    "Sb",
+    "Sn",
+    "Ag",
+    "Pd",
+    "Co",
+    "Se",
+    "Ti",
+    "Zn",
+    "H",
+    "Li",
+    "Ge",
+    "Cu",
+    "Au",
+    "Ni",
+    "Cd",
+    "In",
+    "Mn",
+    "Zr",
+    "Cr",
+    "Pt",
+    "Hg",
+    "Pb",
+    "Unknown",
 )
 _GRAPHDTA_DEGREES = tuple(range(11))
 _GRAPHDTA_HYDROGENS = tuple(range(11))
@@ -28,7 +68,18 @@ _GRAPHDTA_IMPLICIT_VALENCES = tuple(range(11))
 
 # Proposed schema v1. The group ordering is part of the serialized model contract.
 _GATV2_ELEMENTS = (
-    "C", "N", "O", "S", "P", "F", "Cl", "Br", "I", "B", "Si", "other",
+    "C",
+    "N",
+    "O",
+    "S",
+    "P",
+    "F",
+    "Cl",
+    "Br",
+    "I",
+    "B",
+    "Si",
+    "other",
 )
 _GATV2_DEGREES = tuple(range(6))  # Index 5 represents 5+.
 _GATV2_CHARGES = ("<=-2", -1, 0, 1, ">=2")
@@ -90,13 +141,17 @@ def parse_smiles(smiles: str) -> Chem.Mol:
     return molecule
 
 
-def _one_hot(value: object, categories: Sequence[object], *, unknown: int | None = None) -> list[float]:
+def _one_hot(
+    value: object, categories: Sequence[object], *, unknown: int | None = None
+) -> list[float]:
     """Encode one categorical value; optionally route misses to an unknown slot."""
     try:
         index = categories.index(value)
     except ValueError:
         if unknown is None:
-            raise ValueError(f"Value {value!r} is outside feature categories {categories!r}") from None
+            raise ValueError(
+                f"Value {value!r} is outside feature categories {categories!r}"
+            ) from None
         index = unknown
     return [float(i == index) for i in range(len(categories))]
 
@@ -122,7 +177,9 @@ def graphdta_atom_features(atom: Chem.Atom) -> list[float]:
     )
     # Keep the original API/semantics for compatibility with the pinned source.
     implicit_valence_feature = _one_hot(
-        atom.GetImplicitValence(),
+        atom.GetValence(Chem.ValenceType.IMPLICIT)
+        if hasattr(Chem, "ValenceType")
+        else atom.GetImplicitValence(),
         _GRAPHDTA_IMPLICIT_VALENCES,
         unknown=len(_GRAPHDTA_IMPLICIT_VALENCES) - 1,
     )
@@ -135,7 +192,9 @@ def graphdta_atom_features(atom: Chem.Atom) -> list[float]:
         + aromatic_feature
     )
     if len(features) != GRAPHDTA_ATOM_FEATURE_DIM:
-        raise RuntimeError(f"GraphDTA feature contract produced {len(features)} values, expected 78")
+        raise RuntimeError(
+            f"GraphDTA feature contract produced {len(features)} values, expected 78"
+        )
     total = sum(features)
     if total <= 0:
         raise RuntimeError("GraphDTA atom feature vector has a nonpositive normalization sum")
@@ -276,7 +335,9 @@ def graphdta_graph_from_smiles(smiles: str, *, molecule_id: str | None = None) -
     if len(mapping) != molecule.GetNumAtoms() or sorted(mapping) != list(
         range(input_molecule.GetNumAtoms())
     ):
-        raise ValueError("Could not establish a complete stereochemistry-preserving canonical atom map")
+        raise ValueError(
+            "Could not establish a complete stereochemistry-preserving canonical atom map"
+        )
     features = [graphdta_atom_features(atom) for atom in molecule.GetAtoms()]
     return _make_graph(
         molecule,
@@ -293,9 +354,7 @@ def graphdta_graph_from_smiles(smiles: str, *, molecule_id: str | None = None) -
 def gatv2_graph_from_smiles(smiles: str, *, molecule_id: str | None = None) -> Data:
     """Create the proposed GATv2 graph (44D atoms, directed 14D bond attributes)."""
     input_molecule = parse_smiles(smiles)
-    canonical_smiles = Chem.MolToSmiles(
-        input_molecule, canonical=True, isomericSmiles=True
-    )
+    canonical_smiles = Chem.MolToSmiles(input_molecule, canonical=True, isomericSmiles=True)
     molecule = parse_smiles(canonical_smiles)
     # The query atom order is canonical; each tuple value is its matched input atom.
     mapping = input_molecule.GetSubstructMatch(molecule, useChirality=True)
@@ -343,8 +402,9 @@ def batch_molecular_graphs(graphs: Sequence[Data]) -> Batch:
             raise ValueError("Molecular graph node metadata is inconsistent")
         if graph.atom_atomic_numbers.shape != (graph.num_nodes,):
             raise ValueError("Molecular graph atomic-number metadata is inconsistent")
-        if graph.canonical_to_input_atom.dtype != torch.long or graph.canonical_to_input_atom.shape != (
-            graph.num_nodes,
+        if (
+            graph.canonical_to_input_atom.dtype != torch.long
+            or graph.canonical_to_input_atom.shape != (graph.num_nodes,)
         ):
             raise ValueError("Canonical-to-input atom mapping has invalid shape or dtype")
         if not torch.equal(
@@ -356,16 +416,20 @@ def batch_molecular_graphs(graphs: Sequence[Data]) -> Batch:
             graph.num_nodes,
         ):
             raise ValueError("Atom symmetry-class metadata is inconsistent")
-        if not torch.equal(graph.atom_order, torch.arange(graph.num_nodes, device=graph.atom_order.device)):
+        if not torch.equal(
+            graph.atom_order, torch.arange(graph.num_nodes, device=graph.atom_order.device)
+        ):
             raise ValueError("atom_order must preserve the molecule-local RDKit atom ordering")
         if graph.edge_index.numel() and (
             int(graph.edge_index.min()) < 0 or int(graph.edge_index.max()) >= graph.num_nodes
         ):
             raise ValueError("Molecular graph contains an out-of-range edge index")
         if graph.feature_schema == GATV2_SCHEMA_VERSION:
-            if graph.edge_attr is None or graph.edge_attr.shape != (
-                graph.edge_index.shape[1], GATV2_BOND_FEATURE_DIM
-            ) or graph.edge_attr.dtype != torch.float32:
+            if (
+                graph.edge_attr is None
+                or graph.edge_attr.shape != (graph.edge_index.shape[1], GATV2_BOND_FEATURE_DIM)
+                or graph.edge_attr.dtype != torch.float32
+            ):
                 raise ValueError("GATv2 edge attributes do not align with edge_index")
         elif graph.edge_attr is not None:
             raise ValueError("GraphDTA-compatible graphs must not contain bond attributes")

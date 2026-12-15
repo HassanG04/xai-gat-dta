@@ -1,0 +1,20 @@
+{
+  "graphdta-gat": {
+    "development_inputs": 98545,
+    "train_only_step": true,
+    "unique_drug_ids": 2111,
+    "unique_target_ids": 229
+  },
+  "attentiondta": {
+    "development_inputs": 98545,
+    "train_only_step": true,
+    "unique_drug_ids": 2111,
+    "unique_target_ids": 229
+  },
+  "gatv2": {
+    "development_inputs": 98545,
+    "train_only_step": true,
+    "unique_drug_ids": 2111,
+    "unique_target_ids": 229
+  }
+}

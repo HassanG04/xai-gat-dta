@@ -8,8 +8,12 @@ import math
 from pathlib import Path
 
 from xai_gat_dta.data.authorization import require_benchmark_authorization
-from xai_gat_dta.data.benchmark import load_benchmark_records, load_development_fold
+from xai_gat_dta.data.benchmark import _records, data_parent
+from xai_gat_dta.data.benchmark import manifest as processed_manifest
+from xai_gat_dta.data.collisions import collision_report
 from xai_gat_dta.data.download import write_json
+from xai_gat_dta.data.preprocess import export, load
+from xai_gat_dta.data.splits import compare
 
 
 def verify_dataset(repo: Path, name: str) -> dict:
@@ -25,28 +29,57 @@ def verify_dataset(repo: Path, name: str) -> dict:
     for source, pin in config["sources"].items():
         manifest_path = repo / f"reports/data/{name}_{source}_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("source") != f"{pin['repo']}" or manifest.get("revision") != pin["revision"]:
-            raise ValueError(f"{name}: {source} manifest source/revision does not match the pinned config")
+        if (
+            manifest.get("source") != f"{pin['repo']}"
+            or manifest.get("revision") != pin["revision"]
+        ):
+            raise ValueError(
+                f"{name}: {source} manifest source/revision does not match the pinned config"
+            )
         if manifest.get("dataset") != name:
             raise ValueError(f"{name}: {source} manifest dataset mismatch")
         for relative, expected in spec["files"].items():
             recorded = manifest.get("files", {}).get(relative, {})
-            if recorded.get("sha256") != expected["sha256"] or recorded.get("bytes") != expected["size"]:
+            expected_url = f"https://raw.githubusercontent.com/{pin['repo']}/{pin['revision']}/data/{name}/{relative}"
+            if (
+                recorded.get("url") != expected_url
+                or recorded.get("git_blob") != expected[source.lower() + "_blob"]
+            ):
+                raise ValueError("Source URL or Git blob mismatch")
+            if (
+                recorded.get("sha256") != expected["sha256"]
+                or recorded.get("bytes") != expected["size"]
+            ):
                 raise ValueError(f"{name}: {source} manifest digest/size mismatch for {relative}")
         manifest_checks[source] = True
 
-    if (audit.get("shape") != spec["expected_shape"]
-            or audit.get("observed") != spec["expected_observed"]
-            or not audit.get("exact_cross_source_match")
-            or not audit.get("disjoint_exhaustive")
-            or not all(audit.get("file_sha256_equal", {}).values())):
+    if (
+        audit.get("shape") != spec["expected_shape"]
+        or audit.get("observed") != spec["expected_observed"]
+        or not audit.get("exact_cross_source_match")
+        or not audit.get("disjoint_exhaustive")
+        or not all(audit.get("file_sha256_equal", {}).values())
+    ):
         raise ValueError(f"{name}: pinned raw-file or Setting 1 split audit failed")
 
+    parent = data_parent(repo)
+    deep, graph = [load(parent, config, name, k) for k in ("DeepDTA", "GraphDTA")]
+    if any(audit[k] != v for k, v in compare(deep, graph).items()):
+        raise ValueError("Audit does not match pinned sources")
+    # Reconstruct every output into temporary storage and compare bytes, including coordinates.
+    folder = parent / "data/processed/v1" / name
+    hashes = processed_manifest(folder)
+    export(parent, deep, name)
+    drugs, targets = deep.drugs, deep.targets
+    dev_rows = _records(folder / "development.csv", "development", drugs, targets)
+    folds = [[row[2] for row in dev_rows if row[1] == i] for i in range(5)]
+    test_records = [row[2] for row in _records(folder / "test.csv", "test", drugs, targets)]
     dev_folds = []
     train_counts = []
     target_counts = []
     for fold in range(5):
-        train, validation, targets = load_development_fold(repo, name, fold)
+        train = [r for i, part in enumerate(folds) if i != fold for r in part]
+        validation = folds[fold]
         train_ids = {record.sample_index for record in train}
         validation_ids = {record.sample_index for record in validation}
         if train_ids & validation_ids:
@@ -57,7 +90,7 @@ def verify_dataset(repo: Path, name: str) -> dict:
         train_counts.append(len(train))
         target_counts.append(len(targets))
 
-    test_records, test_targets = load_benchmark_records(repo, name, 0, "test")
+    test_targets = targets
     if any(not math.isfinite(record.affinity) for record in test_records):
         raise ValueError(f"{name}: non-finite test label")
     dev_ids = set().union(*(fold[0] for fold in dev_folds))
@@ -72,9 +105,12 @@ def verify_dataset(repo: Path, name: str) -> dict:
         raise ValueError(f"{name}: duplicate drug-target pair across development and test")
     total = len(dev_ids) + len(test_ids)
     if total != spec["expected_observed"]:
-        raise ValueError(f"{name}: processed rows total {total} differs from expected observed count")
-    if (len(test_records) != audit["fold_sizes"][5]
-            or sum(len(fold[0]) for fold in dev_folds) != sum(audit["fold_sizes"][:5])):
+        raise ValueError(
+            f"{name}: processed rows total {total} differs from expected observed count"
+        )
+    if len(test_records) != audit["fold_sizes"][5] or sum(
+        len(fold[0]) for fold in dev_folds
+    ) != sum(audit["fold_sizes"][:5]):
         raise ValueError(f"{name}: processed split row counts differ from source audit")
 
     quality = eda.get("all_entity_quality", {})
@@ -100,9 +136,12 @@ def verify_dataset(repo: Path, name: str) -> dict:
             "invalid_smiles": quality.get("invalid_smiles"),
             "duplicate_structure_excess": quality.get("duplicate_structure_excess"),
             "duplicate_sequence_excess": quality.get("duplicate_sequence_excess"),
-            "sequences_with_nonstandard_residues": quality.get("sequences_with_nonstandard_residues"),
+            "sequences_with_nonstandard_residues": quality.get(
+                "sequences_with_nonstandard_residues"
+            ),
         },
-        "esm_embeddings_created": False,
+        "processed_sha256": hashes,
+        "equivalent_inputs": collision_report([*folds, test_records]),
         "training_started": False,
     }
 
@@ -116,7 +155,9 @@ def main() -> None:
     datasets = list(config["datasets"]) if args.dataset == "all" else [args.dataset]
     reports = [verify_dataset(args.repo, name) for name in datasets]
     for report in reports:
-        write_json(args.repo / f"reports/data/{report['dataset']}_processed_verification.json", report)
+        write_json(
+            args.repo / f"reports/data/{report['dataset']}_processed_verification.json", report
+        )
         print(json.dumps(report, indent=2))
 
 
