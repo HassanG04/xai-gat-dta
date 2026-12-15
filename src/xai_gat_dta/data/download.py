@@ -51,14 +51,18 @@ def acquire(root: Path, config: dict, dataset: str, archives: Path | None = None
     spec = config["datasets"][dataset]
     for source, upstream in config["sources"].items():
         repo, rev = upstream["repo"], upstream["revision"]
-        dest = source_path(root, source, rev, dataset)
+        dest = source_path(Path(os.environ.get("XAI_DATA_PARENT", root)), source, rev, dataset)
         dest.parent.mkdir(parents=True, exist_ok=True)
         manifest_path = root / "reports/data" / f"{dataset}_{source}_manifest.json"
         stem = f"{source}-{rev}"
         prior = {}
         if manifest_path.exists():
             prior = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if prior.get("revision") != rev or prior.get("source") != repo or prior.get("dataset") != dataset:
+            if (
+                prior.get("revision") != rev
+                or prior.get("source") != repo
+                or prior.get("dataset") != dataset
+            ):
                 raise ValueError(f"Existing manifest conflicts with pinned {source} snapshot")
         file_manifest = {}
         with tempfile.TemporaryDirectory(dir=dest.parent) as staging:
@@ -70,8 +74,16 @@ def acquire(root: Path, config: dict, dataset: str, archives: Path | None = None
                     body = local_file.read_bytes()
                     digest = verify(body, entry, source)
                     prior_file = prior.get("files", {}).get(path, {})
-                    if prior_file and prior_file.get("sha256") != digest:
-                        raise ValueError(f"Existing {source} manifest checksum conflicts for {path}")
+                    if prior_file and (
+                        prior_file.get("sha256") != digest
+                        or prior_file.get("bytes") != len(body)
+                        or prior_file.get("git_blob") != entry[source.lower() + "_blob"]
+                        or prior_file.get("url")
+                        != f"https://raw.githubusercontent.com/{repo}/{rev}/data/{dataset}/{path}"
+                    ):
+                        raise ValueError(
+                            f"Existing {source} manifest checksum conflicts for {path}"
+                        )
                     file_manifest[path] = prior_file or {
                         "url": f"https://raw.githubusercontent.com/{repo}/{rev}/data/{dataset}/{path}",
                         "transport": "pre-existing local source",
@@ -87,7 +99,9 @@ def acquire(root: Path, config: dict, dataset: str, archives: Path | None = None
                         print(f"{dataset}/{source}: retaining verified pre-existing {path}")
                     continue
                 if local_file.exists():
-                    raise ValueError(f"Expected a regular source file but found another path: {local_file}")
+                    raise ValueError(
+                        f"Expected a regular source file but found another path: {local_file}"
+                    )
                 missing_files.append((path, entry))
 
             for path, entry in missing_files:
@@ -129,7 +143,9 @@ def acquire(root: Path, config: dict, dataset: str, archives: Path | None = None
                     destination_file = dest / path
                     destination_file.parent.mkdir(parents=True, exist_ok=True)
                     if destination_file.exists():
-                        raise ValueError(f"Source file appeared during bootstrap; refusing overwrite: {destination_file}")
+                        raise ValueError(
+                            f"Source file appeared during bootstrap; refusing overwrite: {destination_file}"
+                        )
                     os.replace(staged_file, destination_file)
 
         manifest = {

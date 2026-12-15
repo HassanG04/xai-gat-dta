@@ -55,7 +55,7 @@ XAI-GAT-DTA_Submission/
 2. Biomedical motivation and affinity regression problem.
 3. Research question, contribution and limitations of existing methods.
 4. Verified dataset provenance, sizes, and preprocessing.
-5. Published baselines and identical Setting 1 split; leakage prevention.
+5. Matched Setting 1 and TCBB comparisons, with leakage checks for each.
 6. Proposed GATv2 + multiscale CNN architecture.
 7. Experimental configuration and MSE/RMSE/CI definitions.
 8. Actual results compared with reproduced baselines (published results separately labeled).

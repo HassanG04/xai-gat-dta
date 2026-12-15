@@ -7,7 +7,21 @@ import subprocess
 import sys
 from pathlib import Path
 
+from xai_gat_dta.training.freeze import frozen_model
 from xai_gat_dta.training.protocols import SEEDS
+
+
+def verify_all_refits(root, dataset, models, seeds, cfg):
+    """Verify the full matched set before allowing the first test read."""
+    for seed in seeds:
+        for name in models:
+            folder = Path(root) / dataset / str(seed) / name
+            if json.loads((folder / "settings.json").read_text()) != dict(cfg, seed=seed):
+                raise ValueError("Experiment settings changed")
+            receipt = json.loads((folder / "refit/refit_protocol.json").read_text())
+            if receipt.get("seed") != seed or receipt.get("settings") != dict(cfg, seed=seed):
+                raise ValueError("Wrong seed or settings in refit receipt")
+            frozen_model(folder / "refit/final.pt", dataset, name)
 
 
 def run(dataset, stage, root, *, seeds=SEEDS, models=("graphdta-gat", "gatv2"), settings=None):
@@ -18,6 +32,8 @@ def run(dataset, stage, root, *, seeds=SEEDS, models=("graphdta-gat", "gatv2"), 
         if settings is None
         else settings
     )
+    if stage == "test":
+        verify_all_refits(root, dataset, models, seeds, cfg)
     env = dict(os.environ, MPLBACKEND="Agg")
     for seed in seeds:
         for name in models:

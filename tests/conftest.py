@@ -11,3 +11,4 @@ import pytest
 def isolated_local_checks(monkeypatch):
     # The tests mock private visibility and exercise the local path with synthetic data.
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.delenv("XAI_DATA_PARENT", raising=False)

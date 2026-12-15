@@ -10,7 +10,7 @@ The [proposed model](../03_MODEL_XAI_AND_EXPERIMENTS.md) accepts variable length
 
 Each model exposes a continuous forward pass for Captum. Integrated Gradients and permutation SHAP use a zero feature reference. For graph regressors the topology stays fixed. Atom indices map back to the original SMILES. Directed bond contributions are summed for a chemical bond. The sequence baseline attributes characters, sums complete atom spans and keeps syntax contributions separate. Check the reported coverage and partial or unobserved atoms before interpreting the plot.
 
-The estimator averages marginal changes along complete sampled group orders. Groups cover individual atom features, bond features where present, SMILES syntax and sequence windows. Two permutation seeds assess sampling stability. The masking check compares the highest and lowest absolute fifth of the groups with a random subset of the same size. Check completeness residuals and repeat across training seeds. A numerical diagnostic alone cannot validate biology.
+The estimator averages marginal changes along complete sampled group orders. Groups cover RDKit BRICS fragments with single-atom groups when no cut exists, bond features where present, SMILES syntax and sequence windows. Two permutation seeds assess sampling stability. The masking check compares the highest and lowest absolute fifth of the groups with a random subset of the same size. Check completeness residuals and repeat across training seeds. A numerical diagnostic alone cannot validate biology.
 
 ## Structural evidence
 

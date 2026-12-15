@@ -19,6 +19,8 @@ parser.add_argument("--evidence", type=Path)
 args = parser.parse_args()
 require_benchmark_authorization(Path.cwd(), args.dataset)
 model = frozen_model(args.checkpoint, args.dataset, args.model)
+if not (args.checkpoint.parent.parent/"test.metrics.json").is_file():
+    raise ValueError("Complete the frozen evaluation before opening test examples")
 records, _ = load_benchmark_records(Path.cwd(), args.dataset, 0, "test")
 (record,) = [r for r in records if r.sample_index == args.sample_index]
 explain_pair(

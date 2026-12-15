@@ -19,6 +19,32 @@ from .grouped import grouped_permutation_shapley
 from .ig import inputs, integrated_gradients
 
 
+def fragment_groups(mol, groups, labels):
+    """Merge atom groups along intact BRICS fragments without changing model topology."""
+    from rdkit.Chem import BRICS
+
+    cuts = [mol.GetBondBetweenAtoms(a, b).GetIdx() for (a, b), _ in BRICS.FindBRICSBonds(mol)]
+    if not cuts:
+        return groups, labels
+    parts = Chem.GetMolFrags(Chem.FragmentOnBonds(mol, cuts, addDummies=False))
+    atoms = {
+        int(label.split(":")[1]): idx
+        for idx, label in zip(groups, labels)
+        if label.startswith("atom:")
+    }
+    merged, names = [], []
+    for fragment in parts:
+        present = sorted(i for i in fragment if i in atoms)
+        if present:
+            merged.append(torch.cat([atoms[i] for i in present]))
+            names.append("fragment:" + ",".join(map(str, present)))
+    for idx, label in zip(groups, labels):
+        if not label.startswith("atom:"):
+            merged.append(idx)
+            names.append(label)
+    return merged, names
+
+
 def atom_spans(smiles):
     spans = [m.span() for m in re.finditer(r"\[[^\]]+\]|Cl|Br|[BCNOPSFIbcnops*]", smiles)]
     if len(spans) != Chem.MolFromSmiles(smiles).GetNumAtoms():
@@ -113,6 +139,7 @@ def explain_pair(model, name, record, out, *, steps=128, permutations=16, window
             for i, idx in enumerate(indices):
                 groups.append(torch.tensor(idx))
                 labels.append(f"bond:{i}")
+    groups, labels = fragment_groups(mol, groups, labels)
     offset = x.numel() + edge.numel()
     for a in range(0, n, window):
         b = min(n, a + window)

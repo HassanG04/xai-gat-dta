@@ -1,6 +1,7 @@
 """Train a selected model on one authorized development fold; test is never selected here."""
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -71,6 +72,7 @@ fit(
             "model": args.model,
             "dataset": args.dataset,
             "fold": args.fold,
+            "checkpoint_sha256": hashlib.sha256((args.output / "best.pt").read_bytes()).hexdigest(),
             "seed": seed,
             "settings": settings,
             "epochs": epochs,

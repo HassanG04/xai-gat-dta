@@ -293,7 +293,7 @@ if results:
 section(
     14,
     "Integrated Gradients and grouped SHAP",
-    "Keep topology fixed and interpolate continuous inputs. Estimate Shapley values by sampling group orders. Compare top, bottom and random masking effects. The short demo uses a small integration budget.",
+    "Keep topology fixed and interpolate continuous inputs. Sample group orders for BRICS fragments, individual atoms when no cut exists, available bond features and residue windows. Compare top, bottom and random masking effects. The short demo uses a small integration budget.",
 )
 bundle("explain/grouped.py", "explain/ig.py", "explain/__init__.py", "explain/pair.py")
 add(
@@ -310,8 +310,8 @@ elif STAGE=="explain":
     # The private file contains preselected sample indices and reviewed mapping evidence.
     cases=json.loads((work/DATASET/"cases.json").read_text())
     for case in cases:
-        for name in ("graphdta-gat","gatv2"):
-            folder=work/DATASET/"42"/name
+        for seed,name in [(s,m) for s in SEEDS for m in ("graphdta-gat","gatv2")]:
+            folder=work/DATASET/str(seed)/name
             run("explain",DATASET,"--model",name,"--checkpoint",folder/"refit/final.pt",
                 "--sample-index",str(case["sample_index"]),"--evidence",case["evidence"],
                 "--output-dir",folder/"xai"/str(case["sample_index"]))

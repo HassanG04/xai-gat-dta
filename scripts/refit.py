@@ -1,6 +1,7 @@
 """Refit on all development rows using the median best epoch from five CV folds."""
 
 import argparse
+import hashlib
 import json
 import statistics
 import sys
@@ -50,6 +51,11 @@ for fold in range(5):
         ],
         "protocol": "setting1-scratch-v2",
     }
+    if (
+        selection.pop("checkpoint_sha256", None)
+        != hashlib.sha256(checkpoint_path.read_bytes()).hexdigest()
+    ):
+        raise ValueError("Validation checkpoint changed after selection")
     if selection != required:
         raise ValueError("Mismatched fold, seed, protocol or hyperparameters")
     best_epochs.append(
@@ -80,12 +86,11 @@ fit_fixed_epochs(
     json.dumps(
         {
             "model": args.model,
+            "settings": settings,
             "dataset": args.dataset,
             "seed": settings["seed"],
             "protocol": "setting1-scratch-v2",
-            "sha256": __import__("hashlib")
-            .sha256((args.output / "final.pt").read_bytes())
-            .hexdigest(),
+            "sha256": hashlib.sha256((args.output / "final.pt").read_bytes()).hexdigest(),
             "training_partitions": "all five development folds",
             "epoch_policy": "median of five validation-selected best epochs",
             "epochs": int(epochs),

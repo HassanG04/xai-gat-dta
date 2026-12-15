@@ -149,3 +149,39 @@ def test_hosted_access_refused(monkeypatch, tmp_path, env):
     monkeypatch.setenv(env, "1")
     with pytest.raises(PermissionError, match="local runtime"):
         benchmark.require_benchmark_authorization(tmp_path, "davis")
+
+
+def test_brics_groups_preserve_mapping_and_coverage():
+    from rdkit import Chem
+
+    from xai_gat_dta.explain.pair import fragment_groups
+
+    mol = Chem.MolFromSmiles("CCOC(=O)NCC")
+    n = mol.GetNumAtoms()
+    groups, labels = fragment_groups(
+        mol,
+        [torch.tensor([i]) for i in range(n + 1)],
+        [f"atom:{i}" for i in reversed(range(n))] + ["bond:0"],
+    )
+    assert 1 < len(groups) < n + 1 and labels[-1] == "bond:0"
+    assert sorted(torch.cat(groups).tolist()) == list(range(n + 1))
+    for group, label in zip(groups[:-1], labels[:-1]):
+        assert [n - 1 - i for i in group.tolist()] == list(map(int, label.split(":")[1].split(",")))
+
+
+def test_no_partial_setting1_evaluation(tmp_path, monkeypatch):
+    from scripts import setting1
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Attempted evaluation before checking all refits")
+
+    monkeypatch.setattr(setting1.subprocess, "run", forbidden)
+    monkeypatch.setattr(setting1, "frozen_model", lambda *a: None)
+    folder = tmp_path / "kiba" / "42" / "graphdta-gat"
+    (folder / "refit").mkdir(parents=True)
+    (folder / "settings.json").write_text(json.dumps({"seed": 42}))
+    (folder / "refit/refit_protocol.json").write_text(
+        json.dumps({"seed": 42, "settings": {"seed": 42}})
+    )
+    with pytest.raises(FileNotFoundError):
+        setting1.run("kiba", "test", tmp_path, settings={})
