@@ -57,7 +57,7 @@ Audit all development and test fold index sets:
 
 ## Development and evaluation protocol
 
-**Primary protocol:** keep the published five development folds and separate test set fixed. For each development run, train on four development folds and validate on the fifth. Choose hyperparameters/checkpoint strategy on mean development validation MSE only. Define a fixed refit epoch rule before test evaluation (e.g., median best epoch across development folds); refit on all five development folds with that rule and evaluate on fixed test once per predeclared seed. Use the same membership and protocol for all three models. Report seed-level metrics and mean ± standard deviation (suggested seeds 42, 123, 2026; freeze before test). Record all random seeds and environment. Development folds must never be mixed with test during optimization. If resource limits force one predeclared fold or fewer seeds, document as a deviation and apply identically; obtain instructor approval if necessary.
+**Primary protocol:** keep the published five development folds and separate test set fixed. For each development run, train on four development folds and validate on the fifth. Choose hyperparameters/checkpoint strategy on mean development validation MSE only. Define a fixed refit epoch rule before test evaluation (e.g., median best epoch across development folds); refit on all five development folds with that rule and evaluate on fixed test once per predeclared seed. Use identical membership and evaluation within each of the two matched comparisons. Report seed-level metrics and mean ± standard deviation (suggested seeds 42, 123, 2026; freeze before test). Record all random seeds and environment. Development folds must never be mixed with test during optimization. If resource limits force one predeclared fold or fewer seeds, document as a deviation and apply identically; obtain instructor approval if necessary.
 
 **Published protocol vs clean reruns:** the GraphDTA README explicitly describes a `training.py` procedure selecting by test MSE and a validation-based alternative. Inspect upstream code at pinned commit. Never use the test-selected checkpoints in the main comparison. Published scores are context only and may not be strictly comparable to clean reruns even though test membership is identical. Obtain instructor sign-off on using identical original split/metrics with a corrected validation-only model-selection procedure. Do not claim exact protocol replication if changed. If the instructor requires identical original implementation including test selection, flag methodological conflict rather than silently contaminating the test set.
 
@@ -65,10 +65,10 @@ Audit all development and test fold index sets:
 
 | Model | Citation | Source |
 |---|---|---|
-| DeepDTA (CNN drug + CNN protein) | Öztürk et al. (2018), Bioinformatics, https://doi.org/10.1093/bioinformatics/bty593 | https://github.com/hkmztrk/DeepDTA |
-| GraphDTA (graph drug + CNN protein) | Nguyen et al. (2021), Bioinformatics, https://doi.org/10.1093/bioinformatics/btaa921 | https://github.com/thinng/GraphDTA |
+| AttentionDTA (sequence CNNs with two-sided attention) | Zhao et al., [IEEE/ACM TCBB](https://doi.org/10.1109/TCBB.2022.3170365) | https://github.com/zhaoqichang/AttentionDTA_TCBB |
+| GraphDTA-GAT (graph and protein CNN) | Nguyen et al., [Bioinformatics](https://doi.org/10.1093/bioinformatics/btaa921) | https://github.com/thinng/GraphDTA |
 
-Reproduce DeepDTA architecture and published GraphDTA variants. Predeclare GraphDTA-GIN for DAVIS and GraphDTA-GAT-GCN for KIBA if consistent with original tables; alternatively select one variant on development folds and explain. Do not choose the variant by our test performance. Verify variant details, original preprocessing, sequence vocabularies/lengths, pooling, loss, and reported metrics against the papers and upstream code. Document porting differences and original license before copying any code. Run both models ourselves; a table of published numbers alone is not benchmarking.
+Use separate matched comparisons with GATv2 on both datasets. DeepDTA remains a benchmark source. GraphDTA uses Setting 1. The TCBB comparison requires a verified order mapping and authorization for the outer splits. See [the protocol](docs/EXPERIMENT_PROTOCOL.md). Publish reference and measured tables separately.
 
 ## Metrics and reporting
 

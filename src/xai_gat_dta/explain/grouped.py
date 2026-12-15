@@ -30,14 +30,24 @@ def molecular_protein_groups(graph, protein: torch.Tensor, *, residue_window: in
     protein_offset = atom_count + bond_count
     for start in range(0, protein.shape[1], residue_window):
         end = min(protein.shape[1], start + residue_window)
-        groups.append(torch.arange(protein_offset + start * protein.shape[2],
-                                   protein_offset + end * protein.shape[2]))
+        groups.append(
+            torch.arange(
+                protein_offset + start * protein.shape[2], protein_offset + end * protein.shape[2]
+            )
+        )
         labels.append(f"residues:{start}-{end - 1}")
     return groups, labels
 
 
-def grouped_permutation_shapley(predict, values: torch.Tensor, baseline: torch.Tensor,
-                                groups: list[torch.Tensor], *, permutations: int = 32, seed: int = 17):
+def grouped_permutation_shapley(
+    predict,
+    values: torch.Tensor,
+    baseline: torch.Tensor,
+    groups: list[torch.Tensor],
+    *,
+    permutations: int = 32,
+    seed: int = 17,
+):
     """Estimate group contributions by permutation paths; groups are explicit flat indices.
 
     This is a sampled permutation-Shapley estimator, not unrestricted Kernel SHAP. `predict`
@@ -69,38 +79,8 @@ def grouped_permutation_shapley(predict, values: torch.Tensor, baseline: torch.T
     return (contributions / permutations).to(values.device, dtype=values.dtype)
 
 
-def grouped_shap_values(predict, values: torch.Tensor, baseline: torch.Tensor,
-                        groups: list[torch.Tensor], *, max_evals: int = 128):
-    """Use SHAP's permutation explainer over explicit groups, with a fixed baseline.
-
-    The explainer sees one binary coalition feature per supplied group. The callback
-    expands each coalition to original model coordinates. It is intentionally bounded
-    and does not invoke unrestricted Kernel SHAP over atom/residue embedding dimensions.
-    """
-    try:
-        import numpy as np
-        import shap
-    except ImportError as exc:
-        raise RuntimeError("Install requirements-xai.txt to use SHAP") from exc
-    flat, base = values.detach().reshape(-1), baseline.detach().reshape(-1)
-    group_indices = [g.reshape(-1).to(flat.device) for g in groups]
-    covered = [int(i) for group in group_indices for i in group.tolist()]
-    if not groups or len(set(covered)) != len(covered):
-        raise ValueError("SHAP groups must be nonempty and disjoint")
-
-    def coalition_predict(coalitions):
-        output = []
-        for coalition in np.asarray(coalitions):
-            state = base.clone()
-            for i, active in enumerate(coalition):
-                if active >= .5:
-                    indices = group_indices[i]
-                    state[indices] = flat[indices]
-            output.append(float(predict(state.reshape_as(values)).detach()))
-        return np.asarray(output)
-
-    masker = shap.maskers.Independent(np.zeros((1, len(groups)), dtype=np.float32))
-    explainer = shap.PermutationExplainer(coalition_predict, masker)
-    explanation = explainer(np.ones((1, len(groups)), dtype=np.float32),
-                            max_evals=max(max_evals, 2 * len(groups) + 1))
-    return explanation.values[0], explanation.base_values[0], explanation.data[0]
+def grouped_shap_values(predict, values, baseline, groups, *, max_evals=128):
+    """Permutation SHAP with fixed zero/background coalition and complete paths."""
+    n = max(1, max_evals // (len(groups) + 1))
+    scores = grouped_permutation_shapley(predict, values, baseline, groups, permutations=n)
+    return scores, float(predict(baseline).detach()), torch.ones_like(scores)

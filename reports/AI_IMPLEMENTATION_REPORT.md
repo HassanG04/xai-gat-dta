@@ -1,3 +1,5 @@
+> Historical project record from revision 452f505. All earlier experiments are excluded from the scratch regression comparison. See [current status](../docs/PROJECT_STATUS.md).
+
 # DTA AI and Explainability Implementation Report
 
 **Repository:** `F:\AI\Ran_Project\xai-gat-dta`
@@ -143,7 +145,7 @@ There are **no scientific benchmark results**. The synthetic model training, XAI
 
 ## 6. Remaining blockers and risks
 
-1. **Research-use gate:** `configs/benchmarks.json` reports DAVIS `research_use_status: unresolved` and KIBA `research_use_status: unresolved`. DAVIS source and derived bundle licenses are not stated; KIBA source deposit is CC BY 4.0 but the transformed DeepDTA/GraphDTA benchmark bundle license is unresolved. The guarded loader therefore refuses benchmark use. A rights-holder/institutional determination with evidence is required.
+1. **Research-use gate:** a scoped email approval and project-owner attestation are now recorded in `configs/benchmarks.json` and `docs/DATA_GOVERNANCE.md`. DAVIS and KIBA are authorized only for private local training, development validation, fixed-test evaluation, and aggregate results in the private repository. Both Python and PowerShell access paths recheck live GitHub private visibility. The underlying derived-bundle license status remains unresolved; no public data/weight distribution, cloud upload, or external publication is authorized.
 2. **ESM checkpoint warning:** actual checkpoint/tokenizer/CUDA inference passed. Transformers initializes only the checkpoint-absent `esm.contact_head.regression.{weight,bias}` helper parameters; these are not used for embeddings. Encoder layer count and hidden dimension match the pinned model. GPU memory was measured for a 2,150-residue synthetic input, not a benchmark workload.
 3. **No real model comparison:** CV/refit/evaluation commands have not run; synthetic smoke tests do not establish training convergence, performance, uncertainty, or cross-model fairness.
 4. **No multiple-seed confidence interval:** CV summarizes the five prescribed folds, but repeated-seed variability is not yet orchestrated.
@@ -162,4 +164,4 @@ There are **no scientific benchmark results**. The synthetic model training, XAI
 
 ## 8. Final assessment
 
-The implementation is **synthetically integrated and software-verified**, but it is **not scientifically complete or ready for benchmark training**. The code is ready for continued synthetic testing and, after checkpoint download, ESM validation. DAVIS/KIBA model training and test evaluation remain blocked by the existing unresolved dataset-use gate. The project is not ready to report benchmark performance or biological explanations.
+The implementation is **synthetically integrated and software-verified**, but it is **not scientifically complete**. Private benchmark use is conditionally authorized; full DAVIS/KIBA checksum/split verification remains to be run from the authenticated Windows PowerShell session. No DAVIS/KIBA model training, test evaluation, performance results, or biological explanations are claimed in this report.

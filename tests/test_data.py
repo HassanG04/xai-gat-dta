@@ -160,6 +160,12 @@ def synthetic_archives(root):
             for path, body in entries.items():
                 archive.writestr(f"{stem}/data/davis/{path}", body)
     return {
+        "repository_access": {
+            "repository": "HassanG04/xai-gat-dta",
+            "required_visibility": "private",
+            "must_verify_before_each_benchmark_access": True,
+            "verification_command": "gh repo view HassanG04/xai-gat-dta --json nameWithOwner,isPrivate,url",
+        },
         "sources": sources,
         "datasets": {
             "davis": {
@@ -170,12 +176,40 @@ def synthetic_archives(root):
                 "use_terms": "synthetic",
                 "research_use_status": "verified",
                 "use_evidence": "generated in test",
-            }
+                "authorization_record": {
+                    "authorization_status": "approved_for_private_repository_use",
+                    "approving_authority": "synthetic fixture",
+                    "approval_date": "2026-12-14",
+                    "email_subject": "synthetic fixture",
+                    "approval_statement": "synthetic fixture",
+                    "private_repository_condition": "synthetic fixture",
+                    "evidence_reference": "synthetic fixture",
+                    "covered_bundle_pins": {"DeepDTA": "fixture", "GraphDTA": "fixture"},
+                    "project_owner_attestation": {
+                        "datasets": ["davis"],
+                        "approved_operations": [
+                            "private local training",
+                            "local development validation",
+                            "local fixed-test evaluation",
+                            "upload aggregate experimental metrics, plots, and reports to the private repository",
+                        ],
+                        "not_authorized": [
+                            "public dataset redistribution",
+                            "public model-weight or checkpoint distribution",
+                            "cloud upload",
+                            "publication outside the private repository",
+                        ],
+                    },
+                },
+            },
         },
     }
 
 
-def test_pipeline_and_gate(tmp_path):
+def test_pipeline_and_gate(tmp_path, monkeypatch):
+    from xai_gat_dta.data import authorization
+
+    monkeypatch.setattr(authorization, "_verify_private_repository", lambda _repo: None)
     cfg = synthetic_archives(tmp_path)
     for action in ["bootstrap", "bootstrap", "audit", "preprocess", "eda"]:
         run(action, tmp_path, cfg, "davis", tmp_path)
@@ -194,7 +228,7 @@ def test_use_gate_precedes_io(tmp_path, action, status, evidence):
     if status is not None:
         spec["research_use_status"] = status
     run_config = {"datasets": {"davis": spec}}
-    with pytest.raises(ValueError, match="research-use evidence unresolved"):
+    with pytest.raises(ValueError, match="research-use evidence or private repository check failed"):
         run(action, tmp_path, run_config, "davis")
     assert list(tmp_path.iterdir()) == []
 
@@ -207,6 +241,69 @@ def test_corrupt_raw_refused_even_on_retry(tmp_path):
     with pytest.raises(ValueError, match="validation"):
         acquire(tmp_path, cfg, "davis", tmp_path)
     assert raw.read_bytes() == b"corrupt"
+
+
+def test_bootstrap_repairs_missing_files_and_reuses_verified_files(tmp_path):
+    cfg = synthetic_archives(tmp_path)
+    acquire(tmp_path, cfg, "davis", tmp_path)
+    source = tmp_path / "data/raw/DeepDTA/fixture/davis"
+    retained = source / "Y"
+    retained_bytes = retained.read_bytes()
+    missing = source / "folds/test_fold_setting1.txt"
+    missing.unlink()
+
+    acquire(tmp_path, cfg, "davis", tmp_path)
+
+    assert retained.read_bytes() == retained_bytes
+    assert missing.is_file()
+    assert json.loads((tmp_path / "reports/data/davis_DeepDTA_manifest.json").read_text())[
+        "files"]["folds/test_fold_setting1.txt"]["sha256"] == cfg["datasets"]["davis"]["files"][
+            "folds/test_fold_setting1.txt"]["sha256"]
+
+
+def test_interrupted_download_publishes_no_partial_snapshot_then_retries(tmp_path, monkeypatch):
+    from xai_gat_dta.data import download
+
+    cfg = synthetic_archives(tmp_path)
+
+    def interrupted(_url, timeout):
+        raise ConnectionError("synthetic interrupted download")
+
+    monkeypatch.setattr(download, "urlopen", interrupted)
+    with pytest.raises(ConnectionError, match="interrupted"):
+        acquire(tmp_path, cfg, "davis")
+    assert not (tmp_path / "data/raw/DeepDTA/fixture/davis").exists()
+    assert not (tmp_path / "reports/data/davis_DeepDTA_manifest.json").exists()
+
+    bodies = {}
+    for source in cfg["sources"]:
+        stem = f"{source}-fixture"
+        with ZipFile(tmp_path / f"{stem}.zip") as archive:
+            for path in cfg["datasets"]["davis"]["files"]:
+                bodies[(source, path)] = archive.read(f"{stem}/data/davis/{path}")
+
+    class Response:
+        def __init__(self, body):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+        def read(self, _limit):
+            return self.body
+
+    def successful(url, timeout):
+        source = next(name for name in cfg["sources"] if f"/{name}/" in url)
+        path = url.split("/data/davis/", maxsplit=1)[1]
+        return Response(bodies[(source, path)])
+
+    monkeypatch.setattr(download, "urlopen", successful)
+    acquire(tmp_path, cfg, "davis")
+    assert (tmp_path / "data/raw/DeepDTA/fixture/davis/Y").is_file()
+    assert (tmp_path / "data/raw/GraphDTA/fixture/davis/Y").is_file()
 
 
 def test_invalid_smiles_counted_without_row_deletion():

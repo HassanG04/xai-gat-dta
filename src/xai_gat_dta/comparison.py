@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-METRIC_KEYS = ("mse", "rmse", "ci", "pearson", "spearman")
+METRIC_KEYS = ("mse", "rmse", "mae", "ci", "pearson", "spearman")
 
 
 def collect_evaluations(root: Path, datasets: list[str], models: list[str]):

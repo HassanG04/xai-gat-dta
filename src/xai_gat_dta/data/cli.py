@@ -3,9 +3,11 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 from zipfile import BadZipFile
 
+from .authorization import require_benchmark_authorization
 from .download import acquire, source_path, write_json
 from .eda import summarize
 from .preprocess import export, load
@@ -14,16 +16,23 @@ from .splits import compare
 
 def run(command: str, root: Path, cfg: dict, name: str, archives: Path | None = None) -> None:
     spec = cfg["datasets"][name]
-    if spec.get("research_use_status") != "verified" or not spec.get("use_evidence"):
-        raise ValueError("local research-use evidence unresolved; see docs/DATA_GOVERNANCE.md")
+    try:
+        require_benchmark_authorization(root, name, config=cfg)
+    except PermissionError as exc:
+        raise ValueError(
+            f"local research-use evidence or private repository check failed: {exc}"
+        ) from exc
     if command == "bootstrap":
         acquire(root, cfg, name, archives)
         print(f"{name}: verified both five-file source snapshots")
         return
-    deep = load(root, cfg, name, "DeepDTA")
-    graph = load(root, cfg, name, "GraphDTA")
+    parent = Path(os.environ.get("XAI_DATA_PARENT", root))
+    deep = load(parent, cfg, name, "DeepDTA")
+    graph = load(parent, cfg, name, "GraphDTA")
     report = compare(deep, graph)
-    folders = [source_path(root, src, pin["revision"], name) for src, pin in cfg["sources"].items()]
+    folders = [
+        source_path(parent, src, pin["revision"], name) for src, pin in cfg["sources"].items()
+    ]
     report["file_sha256_equal"] = {
         path: len({hashlib.sha256((folder / path).read_bytes()).digest() for folder in folders})
         == 1
@@ -35,7 +44,7 @@ def run(command: str, root: Path, cfg: dict, name: str, archives: Path | None = 
         print(f"{name}: {report['observed']} observed; fold sizes {report['fold_sizes']}")
         return
     if command == "preprocess":
-        export(root, deep, name)
+        export(parent, deep, name)
     elif command == "eda":
         stats = summarize(deep)
         write_json(root / f"reports/data/{name}_eda.json", stats)

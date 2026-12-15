@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "batch_size": 32,
+  "epochs": 3,
+  "patience": 3,
+  "learning_rate": 0.0005,
+  "graphdta_gat": {
+    "dropout": 0.2,
+    "protein_length": 1000
+  },
+  "gatv2": {
+    "protein_dim": 128,
+    "hidden": 128,
+    "heads": 4,
+    "dropout": 0.2
+  },
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "attentiondta": {},
+  "attention_learning_rate": 5e-05
+}

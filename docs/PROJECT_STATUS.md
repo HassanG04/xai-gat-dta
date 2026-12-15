@@ -1,3 +1,11 @@
+# Scratch regression revision · 15 December 2026
+
+The active research design trains all three regressors from random initialization. See the [implementation](AI_IMPLEMENTATION.md), [validation protocol](EXPERIMENT_PROTOCOL.md), [local commands](TRAINING_EXECUTION_GUIDE.md) and [original private approval](DATA_GOVERNANCE.md). Previous runtime and training artifacts are historical. No prior weights or performance numbers may enter this study.
+
+Both Setting 1 exports were verified against both original snapshots. See [DAVIS](../reports/data/davis_processed_verification.json) and [KIBA](../reports/data/kiba_processed_verification.json). All three input pipelines and individual optimization steps passed for both development datasets. The benchmark score table is empty. Pending items include peer review, protocol agreement, TCBB mapping and permission, full experiments, biological case review and final results slides.
+
+## Historical milestones
+
 # Project status · 10 December 2026
 
 ## Governance review · 11 December 2026

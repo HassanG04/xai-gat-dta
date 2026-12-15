@@ -9,45 +9,45 @@
   "files": {
     "Y": {
       "url": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/Y",
-      "transport": "https://github.com/thinng/GraphDTA/archive/6162245c6776684b391d30610850fe7077478435.zip",
-      "acquired_utc": "2026-12-10T15:03:23.102445+00:00",
-      "time_basis": "archive mtime",
+      "transport": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/Y",
+      "acquired_utc": "2026-12-14T22:21:30.516624+00:00",
+      "time_basis": "HTTP retrieval",
       "bytes": 240605,
       "sha256": "9855c4f234ec6dd18295b0e0cd6ee54214cafa908c6eb1d447b47d454fc0294a",
       "git_blob": "54c51994801a96c9e808bd897cd93849e6876de0"
     },
     "folds/test_fold_setting1.txt": {
       "url": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/folds/test_fold_setting1.txt",
-      "transport": "https://github.com/thinng/GraphDTA/archive/6162245c6776684b391d30610850fe7077478435.zip",
-      "acquired_utc": "2026-12-10T15:03:23.102445+00:00",
-      "time_basis": "archive mtime",
+      "transport": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/folds/test_fold_setting1.txt",
+      "acquired_utc": "2026-12-14T22:21:31.063043+00:00",
+      "time_basis": "HTTP retrieval",
       "bytes": 33252,
       "sha256": "c97589fa2fae318b01870854af0ab6fdd155dd38524cc6ac1d0319418ac6d568",
       "git_blob": "59e42dd65ff3c626f2b323cf64925359196311d4"
     },
     "folds/train_fold_setting1.txt": {
       "url": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/folds/train_fold_setting1.txt",
-      "transport": "https://github.com/thinng/GraphDTA/archive/6162245c6776684b391d30610850fe7077478435.zip",
-      "acquired_utc": "2026-12-10T15:03:23.102445+00:00",
-      "time_basis": "archive mtime",
+      "transport": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/folds/train_fold_setting1.txt",
+      "acquired_utc": "2026-12-14T22:21:32.178573+00:00",
+      "time_basis": "HTTP retrieval",
       "bytes": 166040,
       "sha256": "bb7a63b2178c40a4e2417bc701b95511407787fa5eabb6a43a695fe6bd722f56",
       "git_blob": "74f49c4891ba1cc703ebd031a36bd4fe839d4c20"
     },
     "ligands_can.txt": {
       "url": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/ligands_can.txt",
-      "transport": "https://github.com/thinng/GraphDTA/archive/6162245c6776684b391d30610850fe7077478435.zip",
-      "acquired_utc": "2026-12-10T15:03:23.102445+00:00",
-      "time_basis": "archive mtime",
+      "transport": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/ligands_can.txt",
+      "acquired_utc": "2026-12-14T22:21:32.734427+00:00",
+      "time_basis": "HTTP retrieval",
       "bytes": 5306,
       "sha256": "141094d99510a52091d2ea1b05be7c1f66b2c5fcaeeeb261eaf4cbf2128bde6d",
       "git_blob": "5d252572cc00a6d249edbe5f5175605adc5c6fed"
     },
     "proteins.txt": {
       "url": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/proteins.txt",
-      "transport": "https://github.com/thinng/GraphDTA/archive/6162245c6776684b391d30610850fe7077478435.zip",
-      "acquired_utc": "2026-12-10T15:03:23.102445+00:00",
-      "time_basis": "archive mtime",
+      "transport": "https://raw.githubusercontent.com/thinng/GraphDTA/6162245c6776684b391d30610850fe7077478435/data/davis/proteins.txt",
+      "acquired_utc": "2026-12-14T22:21:34.488465+00:00",
+      "time_basis": "HTTP retrieval",
       "bytes": 355211,
       "sha256": "187cedeee10cd3b58af915a2861a5ed0c4ff42a2d728f4dea5e0b47e3d75b291",
       "git_blob": "89dea0221c693005aba2f01d18e530542f2a96c7"

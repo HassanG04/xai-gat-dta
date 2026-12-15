@@ -1,0 +1,41 @@
+[
+  {
+    "epoch": 1,
+    "train_mse": 1.9118143088790136,
+    "validation_mse": 3.2213458883939006,
+    "validation_rmse": 1.794810822452857,
+    "validation_mae": 1.624866140736154,
+    "validation_ci": 0.668479580565651,
+    "validation_pearson": 0.3768784904014823,
+    "validation_spearman": 0.46381284337199624,
+    "duration_seconds": 56.233867199975066,
+    "gpu_peak_allocated_bytes": 124106240,
+    "gpu_peak_reserved_bytes": 140509184
+  },
+  {
+    "epoch": 2,
+    "train_mse": 1.1452534634795168,
+    "validation_mse": 2.7993596877694107,
+    "validation_rmse": 1.673128712254204,
+    "validation_mae": 1.491047852707935,
+    "validation_ci": 0.6597100047270045,
+    "validation_pearson": 0.3869555172174308,
+    "validation_spearman": 0.4383436051856666,
+    "duration_seconds": 53.20286489999853,
+    "gpu_peak_allocated_bytes": 122646528,
+    "gpu_peak_reserved_bytes": 140509184
+  },
+  {
+    "epoch": 3,
+    "train_mse": 1.0812304678061968,
+    "validation_mse": 3.1643883186725206,
+    "validation_rmse": 1.7788727662968256,
+    "validation_mae": 1.6052457568573983,
+    "validation_ci": 0.666904695297849,
+    "validation_pearson": 0.3953864682717405,
+    "validation_spearman": 0.4593910673992589,
+    "duration_seconds": 52.89438820001669,
+    "gpu_peak_allocated_bytes": 124109312,
+    "gpu_peak_reserved_bytes": 140509184
+  }
+]

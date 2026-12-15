@@ -1,17 +1,31 @@
 # DAVIS and KIBA Dataset Provenance and Authorization Audit
 
+## Authorization addendum — 2026-12-14
+
+This addendum supersedes the earlier unresolved **intended-use decisions** below. The upstream license and provenance observations remain unchanged.
+
+- The project owner supplied an email approval from **Hassan Gebril**, dated **2026-12-14**, subject **“Request of paper data”**, with the statement: “Your request was approved. You can work on the data ONLY if the repository is private.” The original correspondence remains outside Git; the quoted details are recorded as provided and were not independently inspected.
+- The project owner attested that permission covers DAVIS and KIBA, private local training, local development validation, fixed-test evaluation, and uploading aggregate experimental metrics, plots, and reports to the private repository.
+- The scope excludes public dataset redistribution, public model-weight/checkpoint distribution, cloud upload, and publication outside the private repository. Raw/processed benchmark data, embeddings/caches, and checkpoints remain local.
+- Exact project pins remain DeepDTA `a546a8433a6822e958f36171c4356ad6f414d623` and GraphDTA `6162245c6776684b391d30610850fe7077478435`. This private-use permission does not grant a general upstream license; derived bundle-license fields remain unresolved.
+- `configs/benchmarks.json` records both research-use statuses as verified for the restricted scope. Python and PowerShell access paths require a fresh authenticated `gh repo view HassanG04/xai-gat-dta --json nameWithOwner,isPrivate,url` check and fail closed unless the repository identity matches and `isPrivate` is true.
+
+No training or benchmark-level verification is claimed by this addendum. Dataset checksums and split integrity must still be run from the owner's authenticated Windows PowerShell session.
+
 **Audit date:** 2026-12-11
 **Repository branch:** `feature/mahmoud-ai`
 **Scope:** Source, version, and rights review for the benchmark inputs specified by this repository. This was a documentation/configuration audit only. No benchmark records were opened, loaded, sampled, or analyzed; no model training was run; and `configs/benchmarks.json` and the use gate were not changed.
 
 ## Authorization summary
 
+> **Current status:** Private project use is authorized under the 2026-12-14 approval record above, subject to live private-repository verification. The unresolved entries in this original audit describe the status as of 2026-12-11 and are superseded for the specifically approved operations. Underlying upstream/derived bundle license findings remain unchanged.
+
 | Dataset | Exact local benchmark source | Upstream licensing evidence | Intended-use decision |
 |---|---|---|---|
-| DAVIS | Five-file DeepDTA bundle at `a546a8433a6822e958f36171c4356ad6f414d623`; GraphDTA copy at `6162245c6776684b391d30610850fe7077478435` has matching file digests | Original article and provider pages identify the data and request citation, but the reviewed pages do not state a dataset license. Neither pinned benchmark repository supplies an identified data license in the existing provenance review. | **UNRESOLVED** for local academic model training, model-weight sharing, and redistribution. |
-| KIBA | Five-file DeepDTA bundle at `a546a8433a6822e958f36171c4356ad6f414d623`; GraphDTA copy at `6162245c6776684b391d30610850fe7077478435` has matching file digests | Zenodo record 5105698 licenses its KIBA deposit CC BY 4.0. The local DeepDTA benchmark package is a filtered/transformed subset with separate fold files; its package-level terms are not stated. | **UNRESOLVED** for the exact local benchmark bundle. The original Zenodo deposit itself is CC BY 4.0, subject to attribution and change notices. |
+| DAVIS | Five-file DeepDTA bundle at `a546a8433a6822e958f36171c4356ad6f414d623`; GraphDTA copy at `6162245c6776684b391d30610850fe7077478435` has matching file digests | Original article/provider pages identify the data and request citation, but do not state a general dataset license. | **AUTHORIZED** for the private project operations in the addendum; public redistribution remains unauthorized. |
+| KIBA | Five-file DeepDTA bundle at `a546a8433a6822e958f36171c4356ad6f414d623`; GraphDTA copy at `6162245c6776684b391d30610850fe7077478435` has matching file digests | Zenodo record 5105698 licenses its deposit CC BY 4.0. The derived bundle's package-level license terms remain unstated. | **AUTHORIZED** for the private project operations in the addendum; public redistribution remains unauthorized. |
 
-Neither dataset is marked approved or blocked by an explicit prohibition. The evidence is insufficient to approve the precise five-file benchmark packages used by the project. The status in `configs/benchmarks.json` remains `unresolved` for both datasets. Do not bypass the existing gate.
+The original audit recorded both exact bundles as unresolved on 2026-12-11. The later approval and owner attestation are recorded in the addendum; the current config marks project use verified only under a mandatory private-repository check. Do not bypass the gate.
 
 ## 1. Audit method and repository evidence
 
@@ -49,7 +63,7 @@ Pinned sources and project citations:
 
 The reviewed Nature supplementary-data description and the Turku provider page provide access and citation instructions, but neither reviewed page states a dataset-specific open license or an explicit grant covering reuse of the exact DeepDTA five-file package. The pinned DeepDTA/GraphDTA benchmark bundle is recorded as license-unresolved in `configs/benchmarks.json` and all four local manifests. Existing governance documentation reports no data license file in the pinned repository trees. A citation request is not itself a license grant; public accessibility is not treated as permission.
 
-**Academic/research training:** **UNRESOLVED.** The provider's invitation to cite when publishing is evidence of research context, but it does not resolve reuse rights for the exact packaged derivative or specify whether local model fitting is authorized. Obtain a written determination from the relevant provider/rightsholder or the institution's research-governance/legal process before opening the gate.
+**Academic/research training:** The 2026-12-14 email approval and project-owner attestation authorize the scoped private-repository use described in the addendum. This does not change the fact that the reviewed source pages do not state a general license for the exact DAVIS bundle.
 
 **Attribution:** At minimum cite Davis et al. (2011), Pahikkala et al. (2015, DOI [10.1093/bib/bbu010](https://doi.org/10.1093/bib/bbu010), as requested by the Turku source page), and the benchmark package papers DeepDTA and GraphDTA when describing their split/processing. Citation does not cure the missing license.
 
@@ -77,7 +91,7 @@ For the **Zenodo deposit itself**, CC BY 4.0 permits sharing and adapting the li
 
 That license evidence does not conclusively establish the license chain for the **exact local DeepDTA package**. The pinned DeepDTA package performs benchmark curation/transformation and provides fold-index files; its manifest has no declared package license. GraphDTA says it copied those files from DeepDTA and its package manifest is likewise unresolved. The project's configuration therefore correctly separates `source_license: CC BY 4.0` for the Zenodo deposit from `derived_bundle_license: unresolved` for the local benchmark files.
 
-**Academic/research training:** For data taken directly from the Zenodo deposit, CC BY 4.0 is broad enough to allow reuse/adaptation when its conditions are met. For this project's exact DeepDTA/GraphDTA benchmark package and split files, use remains **UNRESOLVED** until the derivation and licensing chain is confirmed or the relevant institution/rightsholder provides a written determination. No automatic authorization is inferred from the original deposit's license alone.
+**Academic/research training:** The 2026-12-14 email approval and project-owner attestation authorize the scoped private-repository use described in the addendum. The upstream Zenodo deposit's CC BY 4.0 does not independently settle the license chain for the exact derived DeepDTA/GraphDTA package.
 
 **Attribution:** Cite Jing Tang and the 2014 paper, include the Zenodo dataset DOI and CC BY 4.0 link, and state changes made to the licensed material (such as filtering, format conversion, or transformations) if relying on the Zenodo grant. Also cite DeepDTA and GraphDTA for the benchmark package and split methodology. Do not imply the authors endorse this project.
 
@@ -87,27 +101,31 @@ That license evidence does not conclusively establish the license chain for the 
 
 | Intended use | DAVIS exact pinned bundle | KIBA exact pinned bundle | Decision basis |
 |---|---|---|---|
-| Private local academic model training | **Unresolved** | **Unresolved** | Need permission/rights determination for exact input bundles. KIBA's upstream Zenodo deposit has CC BY 4.0, but local package provenance includes an unlicensed repackaging/transformation layer. |
-| Publication of results with citations | Citation requirements are identifiable; permission remains unresolved | CC BY attribution for the Zenodo source plus benchmark citations; local bundle status unresolved | Citation is required where source pages say so, but is not a substitute for license evidence. |
+| Private local training, validation, and fixed-test evaluation | **Authorized conditionally** | **Authorized conditionally** | The repository must be verified private immediately before each benchmark access. The bundle-license status remains separate and unresolved. |
+| Aggregate metrics, plots, and reports in the private repository | **Authorized conditionally** | **Authorized conditionally** | The owner attested to private-repository aggregate-result upload. Public publication is not authorized by this record. |
 | Sharing raw or processed benchmark files | **Unresolved; do not redistribute** | **Unresolved for the local package; do not redistribute** | DAVIS has no explicit dataset license found. KIBA's Zenodo license applies to its deposit, but exact derived package chain is unconfirmed. |
 | Sharing trained checkpoints/weights | **Unresolved; hold private** | **Unresolved; hold private pending separate determination** | No weight-specific authorization or settled derivative-work analysis was found. |
 | Use of a Kaggle copy | Not applicable to the pinned source | Not applicable to the pinned source | No Kaggle mirror appears in the repository's configured provenance. A separate mirror needs its own version, terms, and provenance audit. |
 
-## 5. Required actions before training is unlocked
+## 5. Current readiness and remaining rights work
 
-1. Obtain written clearance from the relevant data providers/rightsholders or the institution's research-governance/legal office for **private local academic training on the exact pinned five-file bundle for each dataset**. Ask separately about storing and caching the files, using them with cloud services, and publishing aggregate results.
-2. For DAVIS, establish the rights chain for the original supplementary/provider data and the DeepDTA/GraphDTA derivative. Record whether local model training is allowed and any conditions beyond citation.
-3. For KIBA, establish whether the Zenodo CC BY 4.0 grant covers the specific DeepDTA filtered/transformed bundle and fold files or obtain permission from the benchmark-package rights holder. If relying on the Zenodo license instead, confirm the exact derivation path and required notices for each included component.
-4. Obtain an explicit determination for releasing trained checkpoints, embeddings, predictions, or other artifacts. Do not assume their licensing follows automatically from the dataset license.
-5. Record the evidence URL/document, scope, date, approving authority, attribution text, and any distribution restrictions in the existing governance/configuration process. Only then may an authorized maintainer update the existing gate to `verified`; this audit did not alter it.
-6. After authorization, preserve the current pinned versions and hashes, rerun the project's integrity/split checks, and use the existing validation-only selection protocol. Keep the fixed test set out of model selection.
+The 2026-12-14 approval record and project-owner scope attestation have been added to the existing configuration and governance records. The gate enables only the recorded private-repository operations, retains the exact source pins, and requires an authenticated live GitHub visibility check before every benchmark access. This is a scoped use authorization record, not a general license determination.
+
+Before local benchmark verification or training, run the gated verification from the authenticated Windows PowerShell environment. The full SHA-256, manifest, row-count, pairing, and split verification has **not** been completed by this isolated audit session. The gate must remain closed if `gh` cannot confirm the repository identity and private visibility.
+
+Remaining rights questions are separate from this scoped permission:
+
+1. The exact DAVIS DeepDTA/GraphDTA bundle still has no independently established general license. Do not publicly redistribute it.
+2. The exact derived KIBA bundle license chain remains unresolved even though the upstream Zenodo deposit is CC BY 4.0. Preserve the attribution and change notices required by that upstream license where applicable.
+3. This approval does not authorize public release of checkpoints/weights, cloud upload, or publication outside the private repository. Keep those materials private unless separately authorized.
+4. After the local verification gate passes, preserve pinned versions and use the existing validation-only model-selection protocol. Keep the fixed test set out of model selection.
 
 ## 6. Findings and limitations
 
-- **DAVIS decision: UNRESOLVED.** Original source identity and citation route are well supported; an explicit license for the exact bundle and an affirmative private-training grant were not found.
-- **KIBA decision: UNRESOLVED for this benchmark package.** The original Zenodo data release is CC BY 4.0, but its application to the separately curated DeepDTA/GraphDTA files and fold metadata has not been established in the reviewed evidence.
-- No explicit prohibition was found, so neither dataset is classified `BLOCKED`. Absence of a prohibition is not permission.
-- The repository's own `docs/DATA_GOVERNANCE.md`, `configs/benchmarks.json`, manifests, and historical audit reach the same distinction. This report adds primary-source links and an intended-use matrix; it does not change their statuses.
+- **DAVIS decision:** Scoped private project use is authorized by the 2026-12-14 approval record, subject to live private-repository verification. A general source/bundle license remains unstated.
+- **KIBA decision:** Scoped private project use is authorized by the 2026-12-14 approval record, subject to live private-repository verification. CC BY 4.0 covers the cited Zenodo deposit; the exact derived package license chain remains unresolved.
+- The scoped private-use approval is user-reported and recorded, not independently authenticated against the original private email by this audit. Its exact text and limits are transcribed from the user's supplied details.
+- The repository's own `docs/DATA_GOVERNANCE.md`, `configs/benchmarks.json`, manifests, and historical audit distinguish scoped use permission from upstream and derived-bundle license status.
 - This is a provenance and engineering governance review, not legal advice. The final determination for use and model-weight distribution must come from the rights holder or the institution's authorized process.
 
 ## Sources

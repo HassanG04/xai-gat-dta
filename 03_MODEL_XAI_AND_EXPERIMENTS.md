@@ -2,43 +2,17 @@
 
 ## Research question
 
-Can a lightweight molecular graph attention network combined with frozen pretrained protein sequence embeddings improve or preserve drug-target affinity prediction while producing faithful, biologically meaningful atom-level explanations?
+Can an edge-aware GATv2 regressor with a multiscale protein CNN predict affinity competitively while producing stable explanations consistent with experimentally mapped contacts?
 
-An improvement is a hypothesis, not an expected result to fabricate. A negative result with rigorous evaluation is acceptable. Existing GAT + protein language model combinations may limit novelty; conduct a targeted literature review before asserting originality. Our proposed emphasis is quantitative biological attribution validation, generalization and clean benchmarking.
+## Architecture
 
-## Proposed architecture: XAI-GAT-DTA
+Each run starts from random initialization. All embeddings learn from the current training partition. External weights, transferred models, embedding caches and separate pretraining are prohibited.
 
-1. Drug: parse SMILES with RDKit. One atom per node, bidirectional bond edges. Include atom element, formal charge, aromaticity, degree, hybridization, hydrogen count, chirality and other documented features; preserve atom-to-RDKit index mapping. Include bond type, conjugation, ring and stereochemistry features when using edge-aware GATv2. Validate unknown categories and graph batching.
-2. Protein: frozen `facebook/esm2_t6_8M_UR50D` (320-dimensional token representation) as default; `facebook/esm2_t12_35M_UR50D` (480-dimensional) only as a separately declared configuration. Use Transformers or the official fair-esm interface, pin checkpoint revision, no fine-tuning. Run eval/no-grad. Mean-pool valid residue embeddings, excluding padding and special tokens; explicitly handle long sequences with documented deterministic chunking or truncation, measure coverage, and do not drop samples. Cache by sequence hash + model revision + pooling/chunk policy. No affinity labels used for embedding generation. Frozen pretraining may have seen protein sequences; distinguish unsupervised pretraining from supervised test leakage and disclose it in cold-target claims.
-3. Drug encoder: two or three GATv2 layers (e.g., 64 hidden units, 4 heads; initial settings, not optimized claims), nonlinear activation, dropout and global pooling. Verify dimensions and edge attributes. Prefer simple mean or mean+max pooling, retain node features for attribution. Protein encoder: trainable small projection. Fusion: concatenate vectors and use a compact MLP with scalar linear output. Optional target-conditioned cross-attention only as a later ablation, not required.
-4. Objective: MSE; AdamW as initial optimizer, validation-only learning rate/dropout/epoch selection. Track trainable parameters, CPU/GPU runtime and memory. No sigmoid on the regression head. Use device-agnostic code.
+- GraphDTA-GAT uses 78 atom features, graph attention and a fixed 1,000-position protein CNN.
+- AttentionDTA-TCBB uses SMILES and protein CNNs, eight-head two-sided attention and learned embeddings.
+- The proposed graph encoder uses 44 atom and 14 bond features, three four-head edge-aware layers and mean/max pooling. The trainable 128-dimensional residue embeddings feed parallel kernels of width 3, 5 and 7. Masked mean/max pooling excludes padding. The concatenated features enter a regression MLP with dropout 0.2 and a linear scalar output.
 
-Official ESM source: https://github.com/facebookresearch/esm  
-Protein language model paper: Lin et al., Science (2023), https://doi.org/10.1126/science.ade2574  
-GATv2 reference: Brody et al., ICLR (2022), https://openreview.net/forum?id=F72ximsx7C1  
-RDKit: https://www.rdkit.org/  
-PyTorch Geometric: https://pytorch-geometric.readthedocs.io/
-
-## Required experiments (P2–P3)
-
-- DeepDTA and GraphDTA on both benchmark datasets, same original sample membership and clean validation policy.
-- GATv2 + ESM-2 on both datasets. Record actual results including failures.
-- Ablation A: proposed drug encoder + standard CNN protein encoder (isolates ESM contribution).
-- Ablation B: simpler GIN/GCN + frozen ESM-2 (isolates GATv2 contribution). Keep the fusion head and budget comparable when possible.
-- Supplemental cold-drug and cold-target tests only after the primary protocol is frozen. Use group-disjoint splits based on canonical structures/sequence identity as appropriate, deterministic seed, and report exact group overlap checks. If comparing baselines on these splits, retrain all models using the same supplementary partitions. Do not compare cold-start metrics directly to random-pair published metrics. These experiments are optional if time is short; both baselines, both primary datasets and biological XAI remain priority.
-
-Use the interfaces below as a target for implementation, not as working commands before scripts exist. Store all hyperparameters in YAML. `--protocol setting1-clean` is the documented shared protocol; distinguish development runs from final test runs.
-
-```bash
-python scripts/run_baseline.py --model deepdta --dataset davis --protocol setting1-clean --seed 42
-python scripts/run_baseline.py --model graphdta --dataset davis --protocol setting1-clean --seed 42
-python scripts/train_proposed.py --dataset davis --protocol setting1-clean --seed 42
-python scripts/evaluate.py --run-id ACTUAL_RUN_ID --split test
-python scripts/run_xai.py --run-id ACTUAL_RUN_ID --split test
-python scripts/validate_biology.py --run-id ACTUAL_RUN_ID
-```
-
-Adapt names coherently in README and tests if necessary. Repeat on KIBA and all predeclared seeds. Seal configuration before evaluating test. The final test command must refuse unfrozen configurations and must not perform model selection. Store metric records, artifact hashes and git revision. Unit tests cover batch shapes, backward pass, known numerical metric examples, deterministic synthetic data, and data leakage safeguards. Smoke tests use tiny synthetic inputs explicitly labeled synthetic, never reported as biomedical results.
+See [implementation](docs/AI_IMPLEMENTATION.md) and [protocol](docs/EXPERIMENT_PROTOCOL.md). Both datasets require matched comparisons and independent reporting. The planned ablations use a single width-5 CNN and a GCN drug encoder, changing one component at a time under the same development selection budget. Report unsuccessful runs too.
 
 ## Mandatory XAI (P4)
 
@@ -46,7 +20,7 @@ Adapt names coherently in README and tests if necessary. Repeat on KIBA and all 
 
 Use Captum Integrated Gradients on continuous node feature inputs, holding the protein, graph topology and edge features fixed unless the attribution explicitly targets them. For discrete/one-hot features, document the reference vector and interpolation limitations. Keep the model in eval mode and calculate per-atom signed and absolute attribution aggregation consistently. Validate attribution completeness/convergence delta numerically; show positive vs negative effects and magnitude without conflating them. Document that results are conditional on the specific protein input. Preserve the RDKit atom index mapping in all visual outputs. A GAT attention plot may supplement but cannot replace a faithful attribution method.
 
-Grouped SHAP is desirable if computationally practical: explain predefined atom groups or chemically meaningful substructures using a documented background/reference and coalition masking policy. SHAP on latent dimensions alone does not justify atom-level explanations. Avoid graph edits that create invalid chemistry; use clearly defined feature masking, or validate every modified molecule. If SHAP is deferred, report this transparently; the course requires an interpretability layer, and Integrated Gradients is the primary one. Do not claim either method identifies exact causal chemical mechanisms.
+Use grouped SHAP to explain predefined atom groups or chemically meaningful substructures using a documented background/reference and coalition masking policy. SHAP on latent dimensions alone does not justify atom-level explanations. Avoid graph edits that create invalid chemistry; use clearly defined feature masking, or validate every modified molecule. Run both attribution methods on predeclared examples for every model. Do not claim either method identifies exact causal chemical mechanisms.
 
 - Captum: https://captum.ai/docs/attribution_algorithms
 - Integrated Gradients paper: https://proceedings.mlr.press/v70/sundararajan17a.html

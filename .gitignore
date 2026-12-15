@@ -29,5 +29,5 @@ outputs/
 
 .python-runtime/
 /data/data/
-/models/esm2_t12_35M/
+/models/
 /artifacts/
