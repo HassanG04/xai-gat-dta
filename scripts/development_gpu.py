@@ -21,6 +21,9 @@ sys.path.insert(0, str(ROOT / "src"))
 import torch
 from torch.utils.data import DataLoader, Subset
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from compare_gatv2_dropout import ARMS, make_arm
+
 from xai_gat_dta.data.benchmark import load_development_fold
 from xai_gat_dta.data.dataset import DTADataset, collate_dta
 from xai_gat_dta.data.records import DTARecord
@@ -30,6 +33,12 @@ from xai_gat_dta.training.engine import _epoch, optimizer_for, seed_everything
 HERE = ROOT / "artifacts" / "gpu-dev"
 FOLD = 0
 MODELS = {"graphdta-gat": "GraphDTA-GAT", "attentiondta": "AttentionDTA", "gatv2": "GATv2-CNN"}
+VARIANTS = {
+    "readout-mean": "GATv2 · both changes",
+    "mean": "GATv2 · mean initialization",
+    "readout": "GATv2 · final dropout",
+}
+references = {}
 CFG = json.loads((ROOT / "configs/ai_defaults.json").read_text())
 SEED = CFG["seed"]
 SYNTHETIC = False
@@ -67,6 +76,88 @@ def write(path, data):
             time.sleep(0.15)
 
 
+def verified_references(source, details):
+    """Check completed development scores without loading any prior weights."""
+    original = json.loads((source / "manifest.json").read_text())
+    for k in (
+        "scope",
+        "config",
+        "seed_used",
+        "training_folds",
+        "validation_fold",
+        "splits",
+        "torch",
+        "device",
+    ):
+        if details[k] != original[k]:
+            raise ValueError(f"Reference study mismatch in {k}")
+    report = json.loads((source / "progress.json").read_text())
+    if report["state"] != "Development runs complete":
+        raise ValueError("Expected a completed reference study")
+    scores = {}
+    for r in report["runs"]:
+        dataset, name = r["dataset"], r["model"]
+        path = source / dataset / name
+        history = json.loads((path / "history.json").read_text())
+        best = min(history, key=lambda h: h["validation_mse"])
+        if (
+            r["state"] not in {"Completed", "Early stop"}
+            or len(history) != r["epochs"]
+            or r["best_epoch"] != best["epoch"]
+            or not math.isclose(best["validation_rmse"] ** 2, best["validation_mse"], rel_tol=1e-5)
+            or sha(path / "best-development.pt") != r["best_checkpoint_sha256"]
+        ):
+            raise ValueError("Inconsistent reference scores")
+        scores.setdefault(dataset, {})[name] = {
+            **best,
+            "sha256": r["best_checkpoint_sha256"],
+            "first_epoch_rmse": history[0]["validation_rmse"],
+        }
+    if set(scores) != {"davis", "kiba"} or any(
+        set(v) != {"graphdta-gat", "attentiondta", "gatv2"} for v in scores.values()
+    ):
+        raise ValueError("Expected both baselines and original GATv2 on both datasets")
+    return scores
+
+
+def comparison():
+    rows, results = "", []
+    for job in jobs:
+        r = job.row
+        if not job.history:
+            continue
+        best = min(job.history, key=lambda h: h["validation_mse"])
+        rmse = best["validation_rmse"]
+        delta = {name: rmse - b["validation_rmse"] for name, b in references[r["dataset"]].items()}
+        results.append(
+            {
+                "dataset": r["dataset"],
+                "model": r["model"],
+                "finished": job.finished,
+                "best": best,
+                "rmse_difference": delta,
+                "first_epoch_rmse": job.history[0]["validation_rmse"],
+            }
+        )
+        rows += (
+            f"<tr><td>{r['dataset'].upper()}</td><td>{MODELS[r['model']]}</td>"
+            f"<td>{best['epoch']}</td><td>{rmse:.4f}</td>"
+            f"<td>{delta['graphdta-gat']:+.4f}</td><td>{delta['attentiondta']:+.4f}</td>"
+            f"<td>{delta['gatv2']:+.4f}</td></tr>"
+        )
+    write(
+        OUT / "comparison.json", {"updated_utc": now(), "references": references, "runs": results}
+    )
+    return (
+        "<h2>Best validation RMSE so far</h2><p>Negative differences favor the new model. "
+        "References use their best completed epochs. Ongoing results are provisional.</p>"
+        "<table><tr><th>Dataset</th><th>Configuration</th><th>Epoch</th><th>RMSE</th>"
+        "<th>vs GraphDTA</th><th>vs AttentionDTA</th><th>vs original</th></tr>"
+        + rows
+        + "</table><a href='comparison.json'>Scores and reference metrics</a>"
+    )
+
+
 def progress(state):
     data = {
         "updated_utc": now(),
@@ -94,6 +185,7 @@ def progress(state):
     <small>XAI-GAT-DTA &nbsp; / &nbsp; LOCAL DEVELOPMENT &nbsp; / &nbsp; {DEVICE}</small>
     <h1>{escape(state)}</h1><p>Last update <b>{data["updated_utc"]}</b> &nbsp; · &nbsp; Process {os.getpid()} &nbsp; · &nbsp; Elapsed {data["elapsed_seconds"] // 60} min</p>
     <table><tr><th>Dataset</th><th>Regressor</th><th>Stage</th><th>Epochs done</th><th>Updates</th><th>Rows in epoch</th><th>Last val. RMSE</th></tr>{rows}</table>
+    {comparison() if references else ""}
     <p>All models start from random weights. The runs take turns on one device. Each update is an optimizer step.
     Validation uses development fold 0. Folds 1–4 supply training rows. The fixed test sets stay sealed.</p>
     <p>Seed {SEED} · Batch {BATCH} · Up to {CFG["epochs"]} epochs per run · Stop after {CFG["patience"]} epochs without lower validation MSE.</p>
@@ -120,13 +212,20 @@ class Job:
         self.finished = False
         self.cursor = None
         seed_everything(SEED)
-        self.net = build_dta_model(name, CFG[name.replace("-", "_")]).to(DEVICE)
+        initial_mean = None
+        if name in VARIANTS:
+            self.net, initial_mean = make_arm(name, CFG["gatv2"], train, SEED)
+            self.net.to(DEVICE)
+        else:
+            self.net = build_dta_model(name, CFG[name.replace("-", "_")]).to(DEVICE)
         self.lr = CFG["attention_learning_rate" if name == "attentiondta" else "learning_rate"]
         self.opt = optimizer_for(self.net, self.lr)
         self.cpu_rng = torch.get_rng_state()
         self.gpu_rng = None if SYNTHETIC else torch.cuda.get_rng_state(DEVICE)
         # Only deterministic encodings are cached. Sample membership and labels stay separate.
-        encoded = DTADataset(train + validation, representation_schema(name))
+        encoded = DTADataset(
+            train + validation, representation_schema("gatv2" if name in VARIANTS else name)
+        )
         self.shuffle = torch.Generator().manual_seed(SEED)
         self.train = DataLoader(
             Subset(encoded, range(len(train))),
@@ -157,6 +256,8 @@ class Job:
             "device": str(next(self.net.parameters()).device),
             "peak_cuda_mb": 0,
         }
+        if name in VARIANTS:
+            self.row.update(model_config=self.net.configuration, initial_mean_bias=initial_mean)
         self.initial = next(self.net.parameters()).detach().clone()
         print(now(), self.key, "initialized", self.row, flush=True)
 
@@ -233,7 +334,9 @@ class Job:
                 "validation_mse": self.best,
                 "seed": SEED,
                 "dataset": self.row["dataset"],
-                "architecture": self.row["model"],
+                "architecture": "gatv2" if self.row["model"] in VARIANTS else self.row["model"],
+                "variant": self.row["model"] if self.row["model"] in VARIANTS else None,
+                "model_config": self.net.configuration,
                 "scope": "development only",
                 "fold": FOLD,
             },
@@ -375,7 +478,9 @@ def retain_completed(folder, old, job):
 
 
 def run(args):
-    global OUT, CHUNK, BATCH, DEVICE, SYNTHETIC
+    global OUT, CHUNK, BATCH, DEVICE, SYNTHETIC, MODELS, references
+    if args.gatv2_study:
+        MODELS = VARIANTS
     SYNTHETIC = args.check
     if SYNTHETIC:
         DEVICE = torch.device("cpu")
@@ -456,9 +561,29 @@ def run(args):
             allrows[d] = tr, va
     finally:
         os.environ.pop("GH_TOKEN", None)
+    if args.gatv2_study:
+        details["development_variants"] = {name: list(ARMS[name]) for name in MODELS}
+        details["sources"] = {
+            file: sha(ROOT / file)
+            for file in (
+                "scripts/compare_gatv2_dropout.py",
+                "src/xai_gat_dta/models/gatv2_dta.py",
+                "src/xai_gat_dta/training/engine.py",
+                "src/xai_gat_dta/training/diagnostics.py",
+            )
+        }
+        if args.references:
+            references = verified_references(args.references, details)
+            details["references"] = references
+        if previous and any(
+            details.get(k) != previous.get(k)
+            for k in ("development_variants", "sources", "references")
+        ):
+            raise ValueError("Variant study mismatch")
     if previous:
         for k in (
             "runner_sha256",
+            "model_names",
             "config",
             "seed_used",
             "device",
@@ -525,7 +650,19 @@ if __name__ == "__main__":
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--interrupt", action="store_true", help="Synthetic recovery test only")
+    parser.add_argument("--gatv2-study", action="store_true")
+    parser.add_argument("--references", type=Path, help="Completed local baseline study")
     args = parser.parse_args()
+    if args.gatv2_study:
+        if args.retain or (not args.check and not args.references):
+            parser.error("Use --references for comparison only. Do not retain previous weights.")
+        if (
+            not args.check
+            and args.output.resolve().parent != (ROOT / "artifacts/gatv2-study").resolve()
+        ):
+            parser.error("Use a new directory directly under artifacts/gatv2-study")
+    elif args.references:
+        parser.error("References are for --gatv2-study only")
     if args.check and args.output == HERE / "recovered":
         parser.error("Choose a separate synthetic output folder")
     run(args)

@@ -44,3 +44,37 @@ def test_cpu_recovery_matches_continuous_training(tmp_path, monkeypatch):
         json.loads((interrupted / "progress.json").read_text())["state"]
         == "Development runs complete"
     )
+
+
+def test_scratch_variants_compare_with_completed_references(tmp_path, monkeypatch):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    script = str(root / "scripts/development_gpu.py")
+
+    def launch(folder, *flags):
+        monkeypatch.setattr(sys, "argv", [script, "--check", "--output", str(folder), *flags])
+        runpy.run_path(script, run_name="__main__")
+
+    ref, dest = tmp_path / "ref", tmp_path / "study"
+    launch(ref)
+    flags = ("--gatv2-study", "--references", str(ref))
+    launch(dest, *flags, "--interrupt")
+    launch(dest, *flags, "--resume")
+    scores = json.loads((dest / "comparison.json").read_text())
+    assert len(scores["runs"]) == 6
+    for row in scores["runs"]:
+        assert row["finished"]
+        name = row["model"]
+        checkpoint = torch.load(
+            dest / row["dataset"] / name / "best-development.pt",
+            map_location="cpu",
+            weights_only=True,
+        )
+        assert checkpoint["architecture"] == "gatv2" and checkpoint["variant"] == name
+        assert checkpoint["model_config"].get("readout_dropout_only", False) == ("readout" in name)
+        assert set(row["rmse_difference"]) == {"attentiondta", "graphdta-gat", "gatv2"}
+        for key, delta in row["rmse_difference"].items():
+            other = scores["references"][row["dataset"]][key]
+            assert delta == row["best"]["validation_rmse"] - other["validation_rmse"]
