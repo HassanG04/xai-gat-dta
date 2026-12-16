@@ -198,7 +198,8 @@ def progress(state):
 
 
 class Job:
-    def __init__(self, dataset, name, train, validation):
+    def __init__(self, dataset, name, train, validation, *, report=progress):
+        self.report = report
         self.dest = OUT / dataset / name
         self.dest.mkdir(parents=True, exist_ok=True)
         self.key = f"{dataset}/{name}"
@@ -361,7 +362,7 @@ class Job:
         # One short slice per turn. The final partial batch is always included.
         count = min(CHUNK, len(self.train) - self.offset)
         r["state"] = "Training"
-        progress("Training in progress")
+        self.report("Training in progress")
         mse, _, actual, _ = _epoch(self.net, islice(self.cursor, count), DEVICE, self.opt)
         if not math.isfinite(mse):
             raise FloatingPointError(self.key)
@@ -386,7 +387,7 @@ class Job:
             if r["seen"] != r["train_count"]:
                 raise RuntimeError("Incomplete training epoch")
             r["state"] = "Validating"
-            progress("Development validation")
+            self.report("Development validation")
             start = time.monotonic()
             val, metrics, actual, _ = _epoch(self.net, self.val, DEVICE)
             if len(actual) != r["validation_count"] or not math.isfinite(val):
@@ -403,6 +404,7 @@ class Job:
                 "validation_rmse": metrics["rmse"],
                 "validation_mae": metrics["mae"],
                 "validation_ci": metrics["ci"],
+                "validation_r2": metrics["r2"] if math.isfinite(metrics["r2"]) else None,
                 "active_seconds": self.duration,
                 "utc": now(),
             }
