@@ -66,3 +66,37 @@ python scripts/development_explanations.py --source artifacts/gpu-dev/developmen
 ~~~
 
 The script takes the lowest sample index in development fold 0 for each dataset and compares the three unmodified checkpoints on that example. It saves input-specific artifacts privately. This check does not supply experimental contact evidence. See [diagnostics](DEVELOPMENT_DIAGNOSTICS.md) for systematic error checks.
+
+## Matched full-data GPU comparison
+
+The full-data study launched on 16 December uses the original development
+budget of up to 50 epochs, patience 8, batch size 32 and seed 42. Fold 0
+supplies validation. Folds 1–4 supply all training rows. There are three
+new jobs per dataset. The labels `readout`, `mean` and `readout-mean`
+indicate final-layer dropout, training-mean initialization and both changes,
+respectively. All feature weights start fresh. Only the mean variants
+initialize the output bias with training labels. No correction is applied
+after training. All jobs optimize MSE using AdamW with learning rate 0.0005.
+
+Use the authenticated local setup above. For a fresh repeat use a new output
+name. The following command identifies the original invocation.
+
+~~~powershell
+.venv\gpu\Scripts\python.exe -u scripts/development_gpu.py --gatv2-study --references artifacts/gpu-dev/recovered --output artifacts/gatv2-study/full-f0-s42
+~~~
+
+If interrupted, append `--resume` to that same command after confirming the
+worker stopped. Preserve the exact code revision, environment, data and
+reference directory. Never run the fresh command over an existing study.
+
+Open `index.html` in the new output directory for progress and the best
+validation RMSE differences. A negative difference means the new job has
+lower error. The comparison uses the completed GraphDTA-GAT, AttentionDTA
+and unmodified GATv2-CNN runs. The runner verifies reference configuration,
+fold hashes, history and checkpoint digests. It reads no benchmark test
+partition and imports no reference weights. Each job appears in
+`comparison.json` after its first full validation. Compare first epochs
+using `first_epoch_rmse` and reserve best-to-best conclusions until each
+job finishes. Per-job histories also contain MAE, MSE and concordance.
+Keep intermediate files and weights local. This single fold and seed do
+not establish multi-seed cross-validation or independent test performance.
