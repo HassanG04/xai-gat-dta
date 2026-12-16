@@ -4,6 +4,10 @@ Predict continuous drug–target affinity from molecular structure and amino aci
 
 See the [development status](docs/PROJECT_STATUS.md), [GPU restart instructions](docs/TRAINING_EXECUTION_GUIDE.md) and [error analysis](docs/DEVELOPMENT_DIAGNOSTICS.md). All revised benchmark scores so far are exploratory validation results.
 
+The [five-fold study](docs/REPEATED_DEVELOPMENT.md) uses the improved
+GATv2-CNN and both baselines on the same development folds for each seed.
+The independent benchmark tests remain sealed.
+
 ## Run the notebook
 
 Download [XAI_GAT_DTA_Regression.ipynb](notebooks/XAI_GAT_DTA_Regression.ipynb) and open the file in Colab. Leave the synthetic setting selected and choose **Run all** in a fresh CPU runtime. The notebook contains its demonstration code and installs missing dependencies. It runs five validation folds, refits, evaluates an independent synthetic holdout and renders nine attribution plots. Synthetic outputs have no biological meaning.

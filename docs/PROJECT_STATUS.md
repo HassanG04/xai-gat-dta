@@ -1,5 +1,18 @@
 # Scratch regression revision · 16 December 2026
 
+## Repeated development evaluation
+
+The [90-fit study](REPEATED_DEVELOPMENT.md) started on the local GTX 1660
+SUPER. It uses both proposed changes after a completed single-fold study.
+The six earlier selected models were checked on one predetermined example
+per dataset with Integrated Gradients, grouped SHAP and fresh randomized
+weights. Masking the top groups changed predictions more than the random
+mask in five of six comparisons. DAVIS GraphDTA-GAT was the exception.
+One pair per dataset is insufficient evidence of general faithfulness.
+The fixed tests remain sealed. The sections below describe earlier stages.
+
+## Architecture selection history
+
 The [GATv2-CNN investigation](DEVELOPMENT_DIAGNOSTICS.md#gatv2-cnn-investigation-16-december-2026)
 found systematic underprediction on both datasets. A training-only bias
 adjustment improved isolated development copies. A small paired CPU pilot
