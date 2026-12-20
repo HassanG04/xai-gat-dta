@@ -54,6 +54,15 @@ def now():
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+def study_revision(*, synthetic: bool) -> str | None:
+    """Synthetic archive checks have no Git provenance. Real studies require a checkout."""
+    if synthetic:
+        return None
+    if not (ROOT / ".git").exists():
+        raise RuntimeError("Run benchmark experiments from the authorized Git checkout")
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
+
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -512,7 +521,7 @@ def run(args):
         import fcntl
 
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    revision = study_revision(synthetic=SYNTHETIC)
     details = {
         "completed_source": args.retain,
         "start_utc": now(),

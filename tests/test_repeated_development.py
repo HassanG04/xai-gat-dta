@@ -13,6 +13,13 @@ def cv(monkeypatch):
     return importlib.import_module("repeated_development")
 
 
+def test_archive_never_inherits_a_parent_revision(cv, tmp_path, monkeypatch):
+    monkeypatch.setattr(cv.gpu, "ROOT", tmp_path)
+    assert cv.gpu.study_revision(synthetic=True) is None
+    with pytest.raises(RuntimeError, match="authorized Git checkout"):
+        cv.gpu.study_revision(synthetic=False)
+
+
 def test_full_design_and_two_summaries(cv):
     rows = []
     assert len(set(cv.plan())) == 90

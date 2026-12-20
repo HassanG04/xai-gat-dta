@@ -7,7 +7,6 @@ import json
 import math
 import os
 import statistics
-import subprocess
 import time
 from pathlib import Path
 
@@ -232,7 +231,7 @@ def run(root, resume, check):
             {
                 "study": manifest,
                 "started": gpu.now(),
-                "git": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                "git": gpu.study_revision(synthetic=check),
             },
         )
     complete, active = [], []

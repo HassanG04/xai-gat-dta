@@ -22,6 +22,8 @@ def test_cpu_recovery_matches_continuous_training(tmp_path, monkeypatch):
     control = tmp_path / "control"
     interrupted = tmp_path / "interrupted"
     launch(control)
+    manifest = json.loads((control / "manifest.json").read_text())
+    assert manifest["scope"] == "synthetic" and manifest["git"] is None
     launch(interrupted, "--interrupt")
     states = list(interrupted.glob("*/*/recovery.pt"))
     assert len(states) == 1

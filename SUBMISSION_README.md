@@ -35,6 +35,9 @@ The archive excludes weights, records and private explanation maps. Review
 the [dataset instructions](DATASET_INSTRUCTIONS.md) and [authorization](docs/DATA_GOVERNANCE.md)
 before any private access. Only the authorized local study directory can
 support checkpoint replay. No benchmark acquisition is needed for code review.
+Synthetic checks run without Git. For real experiments use the authorized
+Git checkout with the correct source revision. The study hashes its runners,
+so preserve the training revision when reproducing the original environment.
 
 ## How to interpret the submission
 
