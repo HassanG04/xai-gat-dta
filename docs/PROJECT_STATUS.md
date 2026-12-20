@@ -1,14 +1,18 @@
-# Scratch regression revision · 16 December 2026
+# Scratch regression revision · 20 December 2026
 
 ## Repeated development evaluation
 
-The [90-fit study](REPEATED_DEVELOPMENT.md) started on the local GTX 1660
-SUPER. It uses both proposed changes after a completed single-fold study.
-The six earlier selected models were checked on one predetermined example
-per dataset with Integrated Gradients, grouped SHAP and fresh randomized
-weights. Masking the top groups changed predictions more than the random
-mask in five of six comparisons. DAVIS GraphDTA-GAT was the exception.
-One pair per dataset is insufficient evidence of general faithfulness.
+The [90-fit study](REPEATED_DEVELOPMENT.md) finished on the local GTX 1660
+SUPER. All 90 selected checkpoints, histories and aggregate scores passed
+verification. The [results](DEVELOPMENT_RESULTS.md) include the sensitivity
+analysis and document the differences from the published baselines.
+The [explanation audit](EXPLANATION_RESULTS.md) checked 90 trained cases,
+90 randomized controls and 18 structural comparisons. Masking the top
+groups changed predictions more than the random mask in 78 of 90 comparisons.
+The structural panel yielded two DAVIS examples for one target and no
+exact KIBA match. Per-case maps and the editable slides remain local.
+The separate TCBB evaluation, independent contact mapping review and
+instructor acceptance of any reproduction differences remain unresolved.
 The fixed tests remain sealed. The sections below describe earlier stages.
 
 ## Architecture selection history
@@ -16,8 +20,8 @@ The fixed tests remain sealed. The sections below describe earlier stages.
 The [GATv2-CNN investigation](DEVELOPMENT_DIAGNOSTICS.md#gatv2-cnn-investigation-16-december-2026)
 found systematic underprediction on both datasets. A training-only bias
 adjustment improved isolated development copies. A small paired CPU pilot
-showed mixed results for the optional dropout change. The live GPU study,
-default models and primary evaluation protocol remain unchanged.
+showed mixed results for the optional dropout change. The subsequent
+GPU pilot selected final-layer dropout and training-mean initialization.
 
 The active research design trains all three regressors from random initialization. See the [implementation](AI_IMPLEMENTATION.md), [validation protocol](EXPERIMENT_PROTOCOL.md), [local commands](TRAINING_EXECUTION_GUIDE.md) and [original private approval](DATA_GOVERNANCE.md). Previous runtime and training artifacts are historical. No prior weights or performance numbers may enter this study.
 
