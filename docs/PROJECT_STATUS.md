@@ -1,8 +1,52 @@
-# Scratch regression revision · 15 December 2026
+# Scratch regression revision · 20 December 2026
+
+The [study report](../reports/FINAL_EXPERIMENTAL_REPORT.md) and
+[review guide](../SUBMISSION_README.md) describe the submission candidate.
+The original plans and historical milestones below do not establish completion
+of the separate published protocols or the planned architectural ablations.
+Use the aggregate-only deck for private review. The presentation with individual
+maps remains on the authorized device.
+
+## Repeated development evaluation
+
+The [90-fit study](REPEATED_DEVELOPMENT.md) finished on the local GTX 1660
+SUPER. All 90 selected checkpoints, histories and aggregate scores passed
+verification. The [results](DEVELOPMENT_RESULTS.md) include the sensitivity
+analysis and document the differences from the published baselines.
+The [explanation audit](EXPLANATION_RESULTS.md) checked 90 trained cases,
+90 randomized controls and 18 structural comparisons. Masking the top
+groups changed predictions more than the random mask in 78 of 90 comparisons.
+The structural panel yielded two DAVIS examples for one target and no
+exact KIBA match. Per-case maps and the editable slides remain local.
+The separate TCBB evaluation, independent contact mapping review and
+instructor acceptance of any reproduction differences remain unresolved.
+The fixed tests remain sealed. The sections below describe earlier stages.
+
+## Architecture selection history
+
+The [GATv2-CNN investigation](DEVELOPMENT_DIAGNOSTICS.md#gatv2-cnn-investigation-16-december-2026)
+found systematic underprediction on both datasets. A training-only bias
+adjustment improved isolated development copies. A small paired CPU pilot
+showed mixed results for the optional dropout change. The subsequent
+GPU pilot selected final-layer dropout and training-mean initialization.
 
 The active research design trains all three regressors from random initialization. See the [implementation](AI_IMPLEMENTATION.md), [validation protocol](EXPERIMENT_PROTOCOL.md), [local commands](TRAINING_EXECUTION_GUIDE.md) and [original private approval](DATA_GOVERNANCE.md). Previous runtime and training artifacts are historical. No prior weights or performance numbers may enter this study.
 
-Both Setting 1 exports were verified against both original snapshots. See [DAVIS](../reports/data/davis_processed_verification.json) and [KIBA](../reports/data/kiba_processed_verification.json). All three input pipelines and individual optimization steps passed for both development datasets. The benchmark score table is empty. Pending items include peer review, protocol agreement, TCBB mapping and permission, full experiments, biological case review and final results slides.
+## Development recovery · 15 December 2026
+
+[Pull request 3](https://github.com/HassanG04/xai-gat-dta/pull/3) merged at 99bed2a. The original GPU study used seed 42, training folds 1–4 and validation fold 0. All six runs started from scratch. The first machine shutdown interrupted five jobs. DAVIS GATv2-CNN had already stopped after epoch 25. The new runner verified that completed checkpoint and restarted the other five jobs in a separate folder. See the [recovery guide](TRAINING_EXECUTION_GUIDE.md).
+
+| Pre-shutdown checkpoint | DAVIS validation RMSE (epoch) | KIBA validation RMSE (epoch) |
+|---|---:|---:|
+| GraphDTA-GAT | 0.6203 (29) | 0.8285 (5) |
+| AttentionDTA | 0.5103 (28) | 0.5701 (8) |
+| GATv2-CNN | 1.0482 (17) | 2.4702 (2) |
+
+These are the minimum validation errors across the completed epochs of each original job. Two DAVIS jobs reached 31 epochs. All three KIBA jobs reached eight. Retain the interruption in the experiment record. Replayed jobs do not add independent seeds. No fixed test scores are available for the revised models.
+
+A separate [training-only correction](DEVELOPMENT_DIAGNOSTICS.md) reduced RMSE on four earlier development snapshots. The study needs repeated evaluation before adopting that adjustment. Six single-example attribution checks produced 18 plots privately. Masking top-ranked groups produced a larger prediction change than the random mask in five cases. DAVIS AttentionDTA was the exception. One case per dataset cannot establish biological validity.
+
+The [DAVIS](../reports/data/davis_processed_verification.json) and [KIBA](../reports/data/kiba_processed_verification.json) audits document input integrity and aliasing. Continue only authorized development work pending instructor agreement, TCBB authorization and verified memberships. Matched experiments, repeats, ablations, frozen evaluation, structural mapping and independent review remain open. The development slides are a draft. Do not tag or submit as final.
 
 ## Historical milestones
 

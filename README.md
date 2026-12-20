@@ -1,6 +1,25 @@
 # XAI-GAT-DTA
 
-Predict continuous drug–target affinity from molecular structure and amino acid sequence. All three regressors learn from scratch. The study compares the proposed multiscale CNN and GATv2 model with published GraphDTA-GAT and AttentionDTA-TCBB architectures.
+Predict continuous drug–target affinity from molecular structure and amino acid sequence. All three regressors learn from scratch. The study compares the proposed multiscale CNN and GATv2 model with local adaptations of GraphDTA-GAT and AttentionDTA.
+
+Start with the [study report](reports/FINAL_EXPERIMENTAL_REPORT.md) and
+[review guide](SUBMISSION_README.md). For a review without benchmark access,
+use the [CPU setup](docs/TRAINING_EXECUTION_GUIDE.md) and synthetic tests.
+The [dataset guide](DATASET_INSTRUCTIONS.md) documents the authorized local workflow.
+
+See the [development status](docs/PROJECT_STATUS.md), [GPU restart instructions](docs/TRAINING_EXECUTION_GUIDE.md) and [error analysis](docs/DEVELOPMENT_DIAGNOSTICS.md). All revised benchmark scores so far are exploratory validation results.
+
+The [five-fold study](docs/REPEATED_DEVELOPMENT.md) uses the improved
+GATv2-CNN and both baselines on the same development folds for each seed.
+All 90 fits passed verification. The [validation results and paper comparisons](docs/DEVELOPMENT_RESULTS.md)
+show that AttentionDTA had the lowest RMSE on both datasets, followed by GATv2-CNN.
+The independent benchmark tests remain sealed.
+
+The [explanation and structural results](docs/EXPLANATION_RESULTS.md)
+cover Integrated Gradients, grouped SHAP, masking, randomized controls and
+contact overlap. The ten attribution examples and two eligible structures
+limit biological interpretation. Per-case images and the presentation
+containing them stay on the authorized local machine.
 
 ## Run the notebook
 
@@ -13,8 +32,8 @@ Use local Jupyter for benchmark work. Keep benchmark files and weights off hoste
 | Regressor | Drug input | Protein input | Evaluation |
 |---|---|---|---|
 | [GraphDTA-GAT](https://doi.org/10.1093/bioinformatics/btaa921) | 78-feature atom graph | Fixed-length CNN | Setting 1 |
-| [AttentionDTA](https://doi.org/10.1109/TCBB.2022.3170365) | SMILES CNN | Sequence CNN | Separate TCBB folds |
-| GATv2-CNN | Edge-aware graph | Learned residues and three convolution widths | Matched to each baseline |
+| [AttentionDTA](https://doi.org/10.1109/TCBB.2022.3170365) | SMILES CNN | Sequence CNN | Setting 1 development folds |
+| GATv2-CNN | Edge-aware graph | Learned residues and three convolution widths | Setting 1 development folds |
 
 ~~~mermaid
 flowchart LR
@@ -35,4 +54,4 @@ flowchart LR
 
 These counts describe distinct input keys. The original sample ordinals and ID pairs are disjoint. Equal structures and sequences under different IDs can make prediction easier. Preserve the reference splits and report this limitation with the metrics. The KIBA SMILES and sequence length limits used in AttentionDTA also collapse 133 distinct input groups in the Setting 1 diagnostic. The TCBB experiment requires its own overlap audit.
 
-The revised study has no full benchmark scores. Earlier experiment reports are historical and excluded. See the [protocol](docs/EXPERIMENT_PROTOCOL.md), [model details](docs/AI_IMPLEMENTATION.md), [data dictionary](data/README.md), [handoff](docs/AI_ENGINEER_HANDOFF.md) and [submission requirements](04_TEAM_AND_SUBMISSION.md).
+The revised study reports development validation only. Earlier experiment reports are historical and excluded. See the [protocol](docs/EXPERIMENT_PROTOCOL.md), [model details](docs/AI_IMPLEMENTATION.md), [data dictionary](data/README.md), [handoff](docs/AI_ENGINEER_HANDOFF.md) and [submission requirements](04_TEAM_AND_SUBMISSION.md).

@@ -1,5 +1,9 @@
 # 04 — Two-member workflow and Google Classroom submission
 
+This document preserves the initial plan and rubric. The
+[review guide](SUBMISSION_README.md) records what the team can demonstrate,
+the remaining academic decisions and the restrictions on external delivery.
+
 ## Team structure
 
 Names, GitHub usernames, deadlines, grading rubric beyond supplied requirements, and compute budget are not supplied. Use these roles provisionally and replace placeholders with confirmed details. Both members review each other's work and must be able to defend the scientific method.
@@ -21,7 +25,7 @@ Use issues with a definition of done, feature branches and review by the other m
 |---|---|---|
 | 1 | P0–P1 repository, verified dataset pipeline | Both split audits and EDA complete or documented blocker |
 | 2–3 | P2 two baselines | Real reproduced validation results, frozen benchmark protocol |
-| 4 | Molecular graph and protein feature pipeline | Cached embeddings and model shape tests |
+| 4 | Molecular graph and protein feature pipeline | Tokenization, masked pooling and model shape tests |
 | 5–6 | P3 proposed model and ablations | Reproducible training, final config frozen |
 | 7 | P4 attribution and faithfulness | Quantitative model explanation checks |
 | 8 | P4 structural validation | Matched PDB/PLIP evidence, coverage and limitations |
