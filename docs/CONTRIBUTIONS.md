@@ -2,13 +2,18 @@
 
 ## Development review, 20 December 2026
 
-[Draft PR 4](https://github.com/HassanG04/xai-gat-dta/pull/4) contains the
+[PR 4](https://github.com/HassanG04/xai-gat-dta/pull/4) contains the
 repeated development runner and aggregate evidence. Codex executed the
 owner-authorized local study and checked the saved results using
 `scripts/report_repeated_cv.py` and `scripts/report_explanations.py`.
 The [performance report](DEVELOPMENT_RESULTS.md) and
 [attribution report](EXPLANATION_RESULTS.md) describe the outcomes.
 No teammate review, grading approval or submission is implied.
+
+Git history credits Hassan Gebril and Mahmoud Maher El-Said. The review
+package uses those names without assigning contribution percentages.
+Codex prepared the aggregate report, presentation, source archive and
+verification instructions for the team's review.
 
 ## Initial setup
 

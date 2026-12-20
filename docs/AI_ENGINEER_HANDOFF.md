@@ -4,4 +4,8 @@ Begin with the [notebook](../notebooks/XAI_GAT_DTA_Regression.ipynb) in syntheti
 
 Both datasets passed private source, processed-export and development input checks. Original Setting 1 folds include equivalent inputs across partitions. Do not remove or resplit them. The earlier study is excluded. New development runs must start from scratch.
 
-Outstanding research work includes peer review, instructor agreement on validation selection, TCBB mapping and permission, full independent training, held-out evaluation, biological evidence review, across-seed stability analysis and final presentation slides.
+The [study report](../reports/FINAL_EXPERIMENTAL_REPORT.md) records the completed
+90 fits, across-seed stability analysis and structural screen. The local
+presentation and package cover development validation. See the
+[review guide](../SUBMISSION_README.md) for outstanding peer review,
+protocol approvals and experiments outside this scope.

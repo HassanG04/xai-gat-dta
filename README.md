@@ -2,6 +2,11 @@
 
 Predict continuous drug–target affinity from molecular structure and amino acid sequence. All three regressors learn from scratch. The study compares the proposed multiscale CNN and GATv2 model with local adaptations of GraphDTA-GAT and AttentionDTA.
 
+Start with the [study report](reports/FINAL_EXPERIMENTAL_REPORT.md) and
+[review guide](SUBMISSION_README.md). For a review without benchmark access,
+use the [CPU setup](docs/TRAINING_EXECUTION_GUIDE.md) and synthetic tests.
+The [dataset guide](DATASET_INSTRUCTIONS.md) documents the authorized local workflow.
+
 See the [development status](docs/PROJECT_STATUS.md), [GPU restart instructions](docs/TRAINING_EXECUTION_GUIDE.md) and [error analysis](docs/DEVELOPMENT_DIAGNOSTICS.md). All revised benchmark scores so far are exploratory validation results.
 
 The [five-fold study](docs/REPEATED_DEVELOPMENT.md) uses the improved

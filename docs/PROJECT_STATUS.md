@@ -1,5 +1,12 @@
 # Scratch regression revision · 20 December 2026
 
+The [study report](../reports/FINAL_EXPERIMENTAL_REPORT.md) and
+[review guide](../SUBMISSION_README.md) describe the submission candidate.
+The original plans and historical milestones below do not establish completion
+of the separate published protocols or the planned architectural ablations.
+Use the aggregate-only deck for private review. The presentation with individual
+maps remains on the authorized device.
+
 ## Repeated development evaluation
 
 The [90-fit study](REPEATED_DEVELOPMENT.md) finished on the local GTX 1660
