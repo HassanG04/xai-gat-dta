@@ -1,7 +1,9 @@
 # 04 — Two-member workflow and Google Classroom submission
 
+> Original project specification. See [current status](../PROJECT_STATUS.md) and the [tested setup](../TRAINING_EXECUTION_GUIDE.md) for the delivered workflow.
+
 This document preserves the initial plan and rubric. The
-[review guide](SUBMISSION_README.md) records what the team can demonstrate,
+[review guide](../../SUBMISSION_README.md) records what the team can demonstrate,
 the remaining academic decisions and the restrictions on external delivery.
 
 ## Team structure

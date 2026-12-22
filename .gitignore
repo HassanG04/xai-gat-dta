@@ -31,3 +31,23 @@ outputs/
 /data/data/
 /models/
 /artifacts/
+
+# Generated experiments and local study reports. Keep only provenance manifests in reports/data.
+/reports/experiment_results/
+/reports/model_comparison/
+/reports/esm_runtime_validation*.json
+/reports/data/*.json
+!/reports/data/*_manifest.json
+/docs/DEVELOPMENT_DIAGNOSTICS.md
+/docs/DEVELOPMENT_RESULTS.md
+/docs/EXPLANATION_RESULTS.md
+/reports/FINAL_EXPERIMENTAL_REPORT.md
+/reports/HISTORICAL_EXPERIMENTS_452f505.md
+/docs/assets/dataset_audit_eda.png
+/docs/assets/development_benchmark_results.png
+/docs/assets/xai_faithfulness_and_structure.png
+
+# Editor and OS metadata
+~$*
+.DS_Store
+Thumbs.db

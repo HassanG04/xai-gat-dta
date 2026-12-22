@@ -1,5 +1,7 @@
 # 03 — Model, explainability and experiment implementation
 
+> Original project specification. See [current status](../PROJECT_STATUS.md) and the [tested setup](../TRAINING_EXECUTION_GUIDE.md) for the delivered workflow.
+
 ## Research question
 
 Can an edge-aware GATv2 regressor with a multiscale protein CNN predict affinity competitively while producing stable explanations consistent with experimentally mapped contacts?
@@ -12,7 +14,7 @@ Each run starts from random initialization. All embeddings learn from the curren
 - AttentionDTA-TCBB uses SMILES and protein CNNs, eight-head two-sided attention and learned embeddings.
 - The proposed graph encoder uses 44 atom and 14 bond features, three four-head edge-aware layers and mean/max pooling. The trainable 128-dimensional residue embeddings feed parallel kernels of width 3, 5 and 7. Masked mean/max pooling excludes padding. The concatenated features enter a regression MLP with dropout 0.2 and a linear scalar output.
 
-See [implementation](docs/MODEL_IMPLEMENTATION.md) and [protocol](docs/EXPERIMENT_PROTOCOL.md). Both datasets require matched comparisons and independent reporting. The planned ablations use a single width-5 CNN and a GCN drug encoder, changing one component at a time under the same development selection budget. Report unsuccessful runs too.
+See [implementation](../MODEL_IMPLEMENTATION.md) and [protocol](../EXPERIMENT_PROTOCOL.md). Both datasets require matched comparisons and independent reporting. The planned ablations use a single width-5 CNN and a GCN drug encoder, changing one component at a time under the same development selection budget. Report unsuccessful runs too.
 
 ## Mandatory XAI (P4)
 

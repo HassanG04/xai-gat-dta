@@ -2,18 +2,13 @@
 
 ## Development review, 20 December 2026
 
-[PR 4](https://github.com/HassanG04/xai-gat-dta/pull/4) contains the
-repeated development runner and aggregate evidence. The owner-authorized
-local study results were verified using `scripts/report_repeated_cv.py`
-and `scripts/report_explanations.py`. The
-[performance report](DEVELOPMENT_RESULTS.md) and
-[attribution report](EXPLANATION_RESULTS.md) describe the outcomes.
-No external grading approval or formal submission is implied.
+[PR #4](https://github.com/HassanG04/xai-gat-dta/pull/4) merged at
+[0b254da](https://github.com/HassanG04/xai-gat-dta/commit/0b254da2bc24692f8d6f789d3bff11dc86c6f542).
+The owner confirmed teammate approval outside GitHub. The merge included
+the repeated development runner and reporting scripts. The
+[review guide](../SUBMISSION_README.md) describes the scope of the work.
 
-Git history credits **Hassan Gebril** and **Mahmoud Maher El-Said**. The
-review package uses those names without assigning arbitrary contribution
-percentages and bundles the aggregate report, presentation, source
-archive, and verification instructions for team review.
+Git history credits **Hassan Gebril** and **Mahmoud Maher El-Said**.
 
 ## Initial setup
 
@@ -30,10 +25,9 @@ reviewer, commands, and outcome here.
 
 ## Scratch revision
 
-The revised branch incorporates the implementation merged through PR #2
+The scratch revision incorporates the implementation merged through PR #2
 and the private approval recorded at `452f505`. The revision adds the
 scratch models, independent audit, test isolation, notebook, and
 explanation checks. Member A reviews TCBB ordering, scope, metric
 definitions, and structural evidence. Member B reviews graph and sequence
-representations, fold separation, and attribution behavior. Review remains
-tracked in [issue 1](https://github.com/HassanG04/xai-gat-dta/issues/1).
+representations, fold separation, and attribution behavior. The separate provenance and use review is tracked in [issue 1](https://github.com/HassanG04/xai-gat-dta/issues/1).

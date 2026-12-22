@@ -29,20 +29,11 @@ the original folds. Avoid claims about novel compounds or unseen proteins.
 
 ## Earlier model selection
 
-These are the best **single-fold** validation RMSE values from seed 42,
-before this study. Each value comes from the minimum-MSE checkpoint. The
-improved variant had the smallest error among the three proposed variants
-on each dataset. AttentionDTA led on both. There is no post-fit correction
-in this table.
-
-| Model or variant | DAVIS | KIBA |
-|---|---:|---:|
-| GraphDTA-GAT | 0.5921 | 0.7613 |
-| AttentionDTA | 0.4898 | 0.4404 |
-| Original GATv2-CNN | 1.0482 | 2.4702 |
-| Training-mean initialization | 0.5996 | 0.6203 |
-| Final-layer dropout only | 0.5120 | 0.4553 |
-| Both changes | 0.5085 | 0.4488 |
+The pilot compared training-mean bias initialization, final-layer dropout
+and their combination on fold 0 with seed 42. The repeated study used
+the combined configuration. Keep pilot results separate from repeated
+development estimates. Benchmark work requires the [private authorization
+check](DATA_GOVERNANCE.md).
 
 ## Local operation
 

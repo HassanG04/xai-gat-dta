@@ -1,8 +1,12 @@
 # Data governance and provenance
 
-## Scope of this run
+## Public repository limits
 
-An earlier private P1 run used the authors' reproduction instructions. Its aggregate reports are preserved. A later email approval permits the project to use DAVIS and KIBA only while this repository is private; the project owner separately confirmed local training, development validation, fixed-test evaluation, and aggregate-result upload to this private repository. This scoped permission does not assign an upstream license to either derived bundle and grants no public redistribution, public checkpoint, cloud-upload, or external-publication rights. Every benchmark access now checks the authorization record and verifies repository visibility using the authenticated GitHub CLI.
+**Use only the [synthetic workflow](../README.md#quick-start) while this
+repository is public.** The earlier approval requires private visibility
+and applies only to the named project. Keep study reports and plots local.
+The authenticated check must succeed before any benchmark access.
+The derived bundles still lack confirmed redistribution licenses.
 
 ## Approval record
 

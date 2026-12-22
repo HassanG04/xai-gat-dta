@@ -4,7 +4,7 @@ The factory accepts graphdta-gat, attentiondta and gatv2. Each forward pass retu
 
 The GraphDTA port retains the authors’ length-as-channel protein convolution. AttentionDTA preserves the upstream 100-character SMILES and 1,200-residue cutoffs, alphabet indices, convolution widths, two-sided attention layout and head layers. The local implementation zeros padding embeddings, runs on CPU or GPU, and uses the project training budget. Those implementation decisions, the original data order and the different evaluation protocols matter for reproduction.
 
-The [proposed model](../03_MODEL_XAI_AND_EXPERIMENTS.md) accepts variable length proteins. Its convolution inputs are masked before filtering and again before pooling. No sequence is truncated in this path.
+The [proposed model](specifications/03_MODEL_XAI_AND_EXPERIMENTS.md) accepts variable length proteins. Its convolution inputs are masked before filtering and again before pooling. No sequence is truncated in this path.
 
 ## Explanation contract
 

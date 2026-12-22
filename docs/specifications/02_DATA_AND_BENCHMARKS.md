@@ -1,5 +1,7 @@
 # 02 — Data governance and published benchmark contract
 
+> Original project specification. See [current status](../PROJECT_STATUS.md) and the [tested setup](../TRAINING_EXECUTION_GUIDE.md) for the delivered workflow.
+
 ## Approved primary datasets
 
 | Dataset | Processed DeepDTA benchmark expectation | Target | Original source |
@@ -68,7 +70,7 @@ Audit all development and test fold index sets:
 | AttentionDTA (sequence CNNs with two-sided attention) | Zhao et al., [IEEE/ACM TCBB](https://doi.org/10.1109/TCBB.2022.3170365) | https://github.com/zhaoqichang/AttentionDTA_TCBB |
 | GraphDTA-GAT (graph and protein CNN) | Nguyen et al., [Bioinformatics](https://doi.org/10.1093/bioinformatics/btaa921) | https://github.com/thinng/GraphDTA |
 
-Use separate matched comparisons with GATv2 on both datasets. DeepDTA remains a benchmark source. GraphDTA uses Setting 1. The TCBB comparison requires a verified order mapping and authorization for the outer splits. See [the protocol](docs/EXPERIMENT_PROTOCOL.md). Publish reference and measured tables separately.
+Use separate matched comparisons with GATv2 on both datasets. DeepDTA remains a benchmark source. GraphDTA uses Setting 1. The TCBB comparison requires a verified order mapping and authorization for the outer splits. See [the protocol](../EXPERIMENT_PROTOCOL.md). Publish reference and measured tables separately.
 
 ## Metrics and reporting
 
