@@ -1,9 +1,8 @@
 # Development structural evidence
 
-This exploratory screen maps experimentally observed kinase domains.
-Its two eligible cases are insufficient to validate general biological
-faithfulness. No test records are involved. All mapping files, local
-identifiers, model weights and per-case attribution arrays remain private.
+This exploratory screen compares attributions with contacts from public
+kinase structures. Limit matching to development pairs in an authorized
+private environment. Keep mappings, outcomes and case identifiers local.
 
 ## Reference panel and rules
 
@@ -18,21 +17,13 @@ coverage in the DBREF interval and exact agreement at all observed positions.
 Use every passing development pair. Report domain evidence separately from
 full-length structure matches. Check all matching folds independently.
 
-| Source | Canonical reference | Chain and ligand | Resolution | Outcome |
-|---|---|---|---:|---|
-| [1M17](https://www.rcsb.org/structure/1M17) | [P00533](https://www.uniprot.org/uniprotkb/P00533/entry) | A, AQ4 999 | 2.60 Å | One eligible DAVIS development pair |
-| [1XKK](https://www.rcsb.org/structure/1XKK) | [P00533](https://www.uniprot.org/uniprotkb/P00533/entry) | A, FMM 91 | 2.40 Å | One eligible DAVIS development pair |
-| [2HYY](https://www.rcsb.org/structure/2HYY) | [P00519](https://www.uniprot.org/uniprotkb/P00519/entry) | A, STI 600 | 2.40 Å | No joint sequence and ligand match |
+| Source | Canonical reference | Chain and ligand | Resolution|
+|---|---|---|---:|
+| [1M17](https://www.rcsb.org/structure/1M17) | [P00533](https://www.uniprot.org/uniprotkb/P00533/entry) | A, AQ4 999 | 2.60 Å|
+| [1XKK](https://www.rcsb.org/structure/1XKK) | [P00533](https://www.uniprot.org/uniprotkb/P00533/entry) | A, FMM 91 | 2.40 Å|
+| [2HYY](https://www.rcsb.org/structure/2HYY) | [P00519](https://www.uniprot.org/uniprotkb/P00519/entry) | A, STI 600 | 2.40 Å|
 
-All three references lacked an exact KIBA development pair. A separate
-exploratory KIBA check of the public ligand keys and target accessions for
-[2ITY](https://www.rcsb.org/structure/2ITY), [4AG8](https://www.rcsb.org/structure/4AG8),
-[4ASD](https://www.rcsb.org/structure/4ASD), [1A9U](https://www.rcsb.org/structure/1A9U),
-[4AGD](https://www.rcsb.org/structure/4AGD), [3LCK](https://www.rcsb.org/structure/3LCK)
-and [2GQG](https://www.rcsb.org/structure/2GQG) also yielded zero exact
-joint matches. This second check was a feasibility screen only. It does
-not expand the primary panel. Wider reference coverage or an instructor-
-reviewed revision remains necessary before making biological claims.
+Record joint matches separately for each dataset. Keep exploratory checks outside this panel separate.
 
 ## Contact mapping before attribution
 
@@ -46,16 +37,8 @@ smallest tuple of input atom indices in PDB order. Report the number of
 possible assignments. The DBREF offsets to UniProt are +24 for 1M17 and
 zero for 1XKK. Check the residue symbol for every mapped contact.
 
-| Structure | Observed domain | Mappings | PLIP interactions | Distinct ligand atoms | Distinct residues |
-|---|---:|---:|---:|---:|---:|
-| 1M17 | 95.12% | 1 | 8 | 5 | 7 |
-| 1XKK | 88.11% | 2 | 13 | 15 | 12 |
-
-1M17 had six hydrophobic interactions, one hydrogen bond and one water
-bridge. 1XKK had eight hydrophobic interactions, one hydrogen bond, one
-water bridge, one pi stack and two halogen bonds. The two mappings of
-1XKK limit atom-level interpretation. These counts measure structural
-coverage only. Model overlap requires the correct held-out checkpoints.
+Document domain coverage, interaction types and alternative atom mappings.
+Ambiguous assignments limit atom-level interpretation.
 
 For each eligible pair evaluate all three models and all three seeds
 using the checkpoint whose validation fold contains the pair. Use absolute
@@ -64,8 +47,8 @@ ten visible residues, with stable index ordering for ties. Report overlap,
 precision, recall, expected hits under uniform sampling and enrichment.
 Count truncated contacts in the recall denominator. A zero visible-contact
 expectation leaves enrichment undefined. Do not treat repeated seeds as
-independent structures or infer a population confidence interval from two
-structures of a single target. Neither a high overlap nor a convincing
+independent structures or infer a population confidence interval from a small panel
+of related structures. Neither a high overlap nor a convincing
 heatmap establishes cause. Obtain independent mapping review.
 
 ## Local reproduction

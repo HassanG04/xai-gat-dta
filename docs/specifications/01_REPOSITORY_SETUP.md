@@ -1,5 +1,7 @@
 # 01 — Local project and GitHub setup
 
+> Original project specification. See [current status](../PROJECT_STATUS.md) and the [tested setup](../TRAINING_EXECUTION_GUIDE.md) for the delivered workflow.
+
 ## Scope and defaults
 
 Scaffold a portable Python project in the user-selected directory; prefer Python 3.11 if compatible with the chosen PyTorch/PyG/RDKit stack. Use a `.venv`; do not change system Python. Default to a private repository `xai-gat-dta` on the authenticated account. Use `main` as the primary branch for a new project. Preserve existing files and Git history; if `origin` exists, inspect it rather than replacing it.

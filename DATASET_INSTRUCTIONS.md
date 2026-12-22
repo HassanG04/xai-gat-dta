@@ -1,5 +1,7 @@
 # Reconstructing the private benchmarks
 
+**These commands are disabled while the repository is public.** For a runnable example, use the [synthetic notebook](README.md#quick-start).
+
 Use the [private authorization record](docs/DATA_GOVERNANCE.md) and the [local setup guide](docs/TRAINING_EXECUTION_GUIDE.md). Run the authenticated checks before access. Obtain permission separately for any scope outside the existing private project. No benchmark records, individual maps or model weights belong in the source package.
 
 The source papers are [Davis et al.](https://doi.org/10.1038/nbt.1990), [Tang et al.](https://doi.org/10.1021/ci400709d), [DeepDTA](https://doi.org/10.1093/bioinformatics/bty593) and [GraphDTA](https://doi.org/10.1093/bioinformatics/btaa921). The two pinned GitHub trees contain byte-identical benchmark files. Their individual [manifest records](reports/data/) include canonical URLs, byte counts and Git blob identifiers.
@@ -36,4 +38,4 @@ python scripts/verify_processed_benchmark.py
 
 Under data/processed/v1 each dataset has drugs.csv (identifier and SMILES), targets.csv (identifier and sequence), affinity_raw.npy (untransformed matrix), development.csv and test.csv. Each interaction carries its original sample ordinal, matrix coordinates, drug and target IDs, split, development fold where applicable, raw and modeled affinity. DAVIS uses 9 minus the base-10 logarithm of nanomolar dissociation constants. KIBA retains observed values and ignores missing entries. Preserve all original aliases.
 
-Expect 25,046 development and 5,010 test rows for DAVIS and 98,545 development and 19,709 test rows for KIBA. The [DAVIS](reports/data/davis_processed_verification.json) and [KIBA](reports/data/kiba_processed_verification.json) reports include processed digests and equivalent-input diagnostics.
+The verification script writes processed digests and equivalent-input diagnostics to local `reports/data/<dataset>_processed_verification.json` files. See the [data dictionary](data/README.md) for the export layout.

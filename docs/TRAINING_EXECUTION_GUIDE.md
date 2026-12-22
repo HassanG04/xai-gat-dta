@@ -1,5 +1,7 @@
 # Local execution
 
+Only the CPU software checks and synthetic notebook are available here. Benchmark commands require a successful [private repository check](DATA_GOVERNANCE.md).
+
 Use a fresh Python 3.14 environment at the project root and install the CPU stack below. The optional GPU overlay requires compatible hardware and a separate environment.
 
 ~~~sh
@@ -65,7 +67,7 @@ For local explanation diagnostics on the static pre-shutdown checkpoints use a n
 python scripts/development_explanations.py --source artifacts/gpu-dev/development --output artifacts/xai-development-v1
 ~~~
 
-The script takes the lowest sample index in development fold 0 for each dataset and compares the three unmodified checkpoints on that example. It saves input-specific artifacts privately. This check does not supply experimental contact evidence. See [diagnostics](DEVELOPMENT_DIAGNOSTICS.md) for systematic error checks.
+The script takes the lowest sample index in development fold 0 for each dataset and compares the three unmodified checkpoints on that example. It saves input-specific artifacts privately. This check does not supply experimental contact evidence. Keep the output of `scripts/diagnose_regression.py` in the authorized local environment.
 
 ## Matched full-data GPU comparison
 
