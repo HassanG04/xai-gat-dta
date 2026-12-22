@@ -43,7 +43,7 @@ The existing verification artifacts report 30,056 observed DAVIS pairs and 118,2
 
 ## Molecular graph construction
 
-The GraphDTA path uses the reference-compatible 78-dimensional atom representation and directed bond connectivity. The proposed path uses 44-dimensional atom features and 14-dimensional bond features, with both directions represented for each chemical bond. Atom ordering metadata is retained for explanation mapping. See [`docs/AI_IMPLEMENTATION.md`](../docs/AI_IMPLEMENTATION.md) and [`src/xai_gat_dta/features/molecular.py`](../src/xai_gat_dta/features/molecular.py) for the concrete schema and limitations.
+The GraphDTA path uses the reference-compatible 78-dimensional atom representation and directed bond connectivity. The proposed path uses 44-dimensional atom features and 14-dimensional bond features, with both directions represented for each chemical bond. Atom ordering metadata is retained for explanation mapping. See [`docs/MODEL_IMPLEMENTATION.md`](../docs/MODEL_IMPLEMENTATION.md) and [`src/xai_gat_dta/features/molecular.py`](../src/xai_gat_dta/features/molecular.py) for the concrete schema and limitations.
 
 ## ESM-2 methodology
 

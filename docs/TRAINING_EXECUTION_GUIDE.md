@@ -29,7 +29,7 @@ python scripts/check_inputs.py all
 
 After review, choose a single stage at a time in the notebook or CLI. For Setting 1 use python scripts/setting1.py davis cv, then refit after selection, then test after freezing. Repeat separately on kiba. For an approved TCBB mapping use python scripts/tcbb.py davis prepare, then fit, test and explain in separate runs. The notebook maps the TCBB audit and cv controls to prepare and fit. TCBB has no full-development refit. Use a dedicated workspace for each experiment and preserve completed outputs.
 
-For local notebook explanations place a cases.json array under artifacts/PROTOCOL/DATASET. Each record must give sample_index and evidence (local JSON path). See [the mapping contract](AI_IMPLEMENTATION.md). Do not save executed local notebooks or row-level outputs in Git. Manual evaluation requires a matching refit receipt. All prior experimental artifacts are excluded from these runs.
+For local notebook explanations place a cases.json array under artifacts/PROTOCOL/DATASET. Each record must give sample_index and evidence (local JSON path). See [the mapping contract](MODEL_IMPLEMENTATION.md). Do not save executed local notebooks or row-level outputs in Git. Manual evaluation requires a matching refit receipt. All prior experimental artifacts are excluded from these runs.
 
 ## Recovery after a power loss
 

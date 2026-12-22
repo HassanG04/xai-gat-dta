@@ -29,7 +29,7 @@ The original audit recorded both exact bundles as unresolved on 2026-12-11. The 
 
 ## 1. Audit method and repository evidence
 
-I read `configs/benchmarks.json`, `data/README.md`, `data/data/README.md`, `docs/DATA_GOVERNANCE.md`, `docs/REFERENCES.md`, `docs/EXPERIMENT_PROTOCOL.md`, `docs/AI_IMPLEMENTATION.md`, `reports/AI_IMPLEMENTATION_REPORT.md`, the historical `reports/AI_ENGINEER_AUDIT.md`, the four source manifests in `reports/data/`, and the aggregate audit summaries `reports/data/davis_audit.json` and `reports/data/kiba_audit.json`. I inspected the authorization guard implementation, which checks `research_use_status == "verified"` and nonempty use evidence before benchmark access (`src/xai_gat_dta/data/authorization.py::require_benchmark_authorization`).
+I read `configs/benchmarks.json`, `data/README.md`, `data/data/README.md`, `docs/DATA_GOVERNANCE.md`, `docs/REFERENCES.md`, `docs/EXPERIMENT_PROTOCOL.md`, `docs/MODEL_IMPLEMENTATION.md`, the four source manifests in `reports/data/`, and the aggregate audit summaries `reports/data/davis_audit.json` and `reports/data/kiba_audit.json`. I inspected the authorization guard implementation, which checks `research_use_status == "verified"` and nonempty use evidence before benchmark access (`src/xai_gat_dta/data/authorization.py::require_benchmark_authorization`).
 
 I did not inspect the contents of the local raw/processed data files or read any sample-level benchmark rows. File identities below come from configuration and source manifests, not a fresh hash computation in this audit.
 

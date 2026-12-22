@@ -30,7 +30,7 @@ adjustment improved isolated development copies. A small paired CPU pilot
 showed mixed results for the optional dropout change. The subsequent
 GPU pilot selected final-layer dropout and training-mean initialization.
 
-The active research design trains all three regressors from random initialization. See the [implementation](AI_IMPLEMENTATION.md), [validation protocol](EXPERIMENT_PROTOCOL.md), [local commands](TRAINING_EXECUTION_GUIDE.md) and [original private approval](DATA_GOVERNANCE.md). Previous runtime and training artifacts are historical. No prior weights or performance numbers may enter this study.
+The active research design trains all three regressors from random initialization. See the [implementation](MODEL_IMPLEMENTATION.md), [validation protocol](EXPERIMENT_PROTOCOL.md), [local commands](TRAINING_EXECUTION_GUIDE.md) and [original private approval](DATA_GOVERNANCE.md). Previous runtime and training artifacts are historical. No prior weights or performance numbers may enter this study.
 
 ## Development recovery · 15 December 2026
 
@@ -62,7 +62,7 @@ GitHub accepted two ordinary pushes from the review checkout to the private orig
 
 ## Verification before publication
 
-Removed the agent operating contract and kickoff prompt from the workspace and both local branch tips. Updated the repository layout and third-party notice accordingly. Verified the trees using `git ls-tree -r --name-only` and ran `python -m pytest -q` (40 passed). GitHub showed an empty repository. The retry of the atomic push stopped during DNS resolution. The pending publication and review steps below still apply.
+Cleaned internal setup drafts from the workspace and both local branch tips. Updated the repository layout and third-party notice accordingly. Verified the trees using `git ls-tree -r --name-only` and ran `python -m pytest -q` (40 passed). GitHub showed an empty repository. The retry of the atomic push stopped during DNS resolution. The pending publication and review steps below still apply.
 
 The team review is tracked in [issue #1](https://github.com/HassanG04/xai-gat-dta/issues/1).
 

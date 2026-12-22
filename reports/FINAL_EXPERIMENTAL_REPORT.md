@@ -21,7 +21,7 @@ nothing to training. Some distinct IDs represent identical structures and
 sequences. The [overlap audit](../README.md#evidence-and-limits) limits
 claims about new compounds and proteins.
 
-The [three regressors](../docs/AI_IMPLEMENTATION.md) learned from random
+The [three regressors](../docs/MODEL_IMPLEMENTATION.md) learned from random
 initialization. GraphDTA-GAT uses a molecular graph and a protein CNN.
 AttentionDTA uses two sequence CNNs with two-sided attention. The proposed
 model combines three edge-aware GATv2 layers with masked protein convolutions
